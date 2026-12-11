@@ -926,6 +926,52 @@
                       "geometryCrop3" : 0.0
                     }, 
                     "effects" : [
+                      {
+                        "_type" : "GenericBehaviorEffect", 
+                        "effectName" : "fade", 
+                        "bypassed" : false, 
+                        "start" : 0, 
+                        "duration" : 2469600000, 
+                        "in" : {
+                          "attributes" : {
+                            "name" : "fadeIn", 
+                            "type" : 0, 
+                            "characterOrder" : 6, 
+                            "offsetBetweenCharacters" : 35280000, 
+                            "suggestedDurationPerCharacter" : 705600000, 
+                            "overlapProportion" : 0, 
+                            "movement" : 0, 
+                            "springDamping" : 5.0, 
+                            "springStiffness" : 50.0, 
+                            "bounceBounciness" : 0.45
+                          }
+                        }, 
+                        "center" : {
+                          "attributes" : {
+                            "name" : "none", 
+                            "type" : 0, 
+                            "characterOrder" : 6, 
+                            "offsetBetweenCharacters" : 0, 
+                            "secondsPerLoop" : 1, 
+                            "numberOfLoops" : -1, 
+                            "delayBetweenLoops" : 0
+                          }
+                        }, 
+                        "out" : {
+                          "attributes" : {
+                            "name" : "fadeOut", 
+                            "type" : 0, 
+                            "characterOrder" : 6, 
+                            "offsetBetweenCharacters" : 35280000, 
+                            "suggestedDurationPerCharacter" : 705600000, 
+                            "overlapProportion" : 0, 
+                            "movement" : 0, 
+                            "springDamping" : 5.0, 
+                            "springStiffness" : 50.0, 
+                            "bounceBounciness" : 0.45
+                          }
+                        }
+                      }
                     ], 
                     "start" : 705600000, 
                     "duration" : 2469600000, 
@@ -1038,6 +1084,52 @@
                       "geometryCrop3" : 0.0
                     }, 
                     "effects" : [
+                      {
+                        "_type" : "GenericBehaviorEffect", 
+                        "effectName" : "fade", 
+                        "bypassed" : false, 
+                        "start" : 0, 
+                        "duration" : 2469600000, 
+                        "in" : {
+                          "attributes" : {
+                            "name" : "fadeIn", 
+                            "type" : 1, 
+                            "characterOrder" : 6, 
+                            "offsetBetweenCharacters" : 35280000, 
+                            "suggestedDurationPerCharacter" : 705600000, 
+                            "overlapProportion" : 0, 
+                            "movement" : 0, 
+                            "springDamping" : 5.0, 
+                            "springStiffness" : 50.0, 
+                            "bounceBounciness" : 0.45
+                          }
+                        }, 
+                        "center" : {
+                          "attributes" : {
+                            "name" : "none", 
+                            "type" : 1, 
+                            "characterOrder" : 6, 
+                            "offsetBetweenCharacters" : 0, 
+                            "secondsPerLoop" : 1, 
+                            "numberOfLoops" : -1, 
+                            "delayBetweenLoops" : 0
+                          }
+                        }, 
+                        "out" : {
+                          "attributes" : {
+                            "name" : "fadeOut", 
+                            "type" : 1, 
+                            "characterOrder" : 6, 
+                            "offsetBetweenCharacters" : 35280000, 
+                            "suggestedDurationPerCharacter" : 705600000, 
+                            "overlapProportion" : 0, 
+                            "movement" : 0, 
+                            "springDamping" : 5.0, 
+                            "springStiffness" : 50.0, 
+                            "bounceBounciness" : 0.45
+                          }
+                        }
+                      }
                     ], 
                     "start" : 705600000, 
                     "duration" : 2469600000, 
@@ -1475,7 +1567,7 @@
     "commandCount" : 
       {
         "type" : "int", 
-        "value" : 145
+        "value" : 147
       }, 
     "firstMedia" : 
       {
