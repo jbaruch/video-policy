@@ -1,0 +1,10 @@
+schemaVersion: 1
+name: jbaruch/video-policy
+version: 0.1.0
+description: Turn conference talk recordings into branded vertical shorts with Camtasia.
+source:
+  repository: https://github.com/jbaruch/video-policy
+artifacts:
+  skills:
+    - id: camtasia-feature-check
+      path: skills/camtasia-feature-check
