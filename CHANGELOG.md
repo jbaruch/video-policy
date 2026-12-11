@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.1 — 2026-12-11
+
+### Fixed
+
+- `short-build` no longer cuts every short to the QR code mid-sentence: the
+  end card used to cover the take's last 2.5 seconds while the talk kept
+  playing. A short now runs for the take and then the end card, with the talk
+  media and header QR stopping at the end of the take. `talk-shorts`'
+  `verify.py` expects that length (#10).
+- `short-build` captions no longer flicker as the highlight moves: upcoming
+  words were hidden and each word faded through the dark highlight color
+  against the dark stage. Each caption block now shows in full, starts at
+  every sentence, and moves the highlight and its pill instantly (#11).
+
 ## 0.4.0 — 2026-12-11
 
 ### Added
