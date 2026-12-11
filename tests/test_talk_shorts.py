@@ -402,6 +402,32 @@ class VerifyTests(unittest.TestCase):
                 self.assertEqual(len(result["failures"]), 1)
                 self.assertIn(needle, result["failures"][0])
 
+    def test_a_frame_the_new_render_lacks_is_not_taken_from_an_earlier_run(self):
+        review = self.dir / "review"
+        review.mkdir()
+        (review / "end.png").write_bytes(b"old frame")
+        tools = self.tools()
+        answer = tools.__call__
+
+        def no_end_frame(command: list[str]) -> str:
+            if command[0] == "ffmpeg" and Path(command[-1]).name == "end.png":
+                return ""
+            return answer(command)
+
+        args = [
+            str(self.render),
+            "--spec",
+            str(self.spec),
+            "--url",
+            self.URL,
+            "--work",
+            str(review),
+        ]
+        code, _, err = quiet(verify.main, args, run=no_end_frame)
+        self.assertEqual(code, 1)
+        self.assertIn("no frame", json.loads(err)["error"])
+        self.assertFalse((review / "end.png").exists())
+
     def test_a_missing_render_refuses(self):
         self.render.unlink()
         args = [

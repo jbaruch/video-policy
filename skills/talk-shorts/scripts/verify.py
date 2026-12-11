@@ -81,6 +81,7 @@ def probe(render: Path, run: Runner) -> dict[str, Any]:
 
 
 def frame(render: Path, at: float, output: Path, run: Runner) -> Path:
+    output.unlink(missing_ok=True)
     run(
         [
             "ffmpeg", "-v", "error", "-y", "-ss", f"{max(at, 0):.3f}", "-i", str(render),
