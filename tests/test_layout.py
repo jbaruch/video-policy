@@ -99,6 +99,11 @@ class CoverTests(unittest.TestCase):
         self.assertGreaterEqual(visible_w, 1080 - 0.001)
         self.assertGreaterEqual(visible_h, layout.SPEAKER_BAND[1] - layout.SPEAKER_BAND[0] - 0.001)
 
+    def test_rounding_at_a_source_edge_never_yields_a_negative_crop(self) -> None:
+        geometry = layout.cover([0, 0, 1920, 236], layout.SLIDE_BAND, (1920, 1080))
+        self.assertEqual(geometry["crop"][1], 0)
+        self.assertGreaterEqual(min(geometry["crop"]), 0)
+
     def test_region_outside_the_source_refuses(self) -> None:
         with self.assertRaises(ValueError):
             layout.cover([1800, 0, 400, 600], layout.SPEAKER_BAND, (1920, 1080))
@@ -200,6 +205,35 @@ class CliTests(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()) as err:
                 self.assertEqual(layout.main(argv), 1)
             self.assertIn("different content", json.loads(err.getvalue())["error"])
+
+    def test_finish_keeps_the_native_loudness_sentinel_verbatim(self) -> None:
+        sentinel = "-1.79769313486232e+308"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            doc = with_sources(template())
+            data = spec()
+            text = json.dumps(placed(doc, layout.plan(doc, data)))
+            text = text.replace(
+                '"sourceTracks": []', f'"sourceTracks": [{{"integratedLUFS": {sentinel}}}]', 1
+            )
+            project = root / "placed.tscproj"
+            project.write_text(text)
+            spec_path = root / "spec.json"
+            spec_path.write_text(json.dumps(data))
+            output = root / "final.tscproj"
+            argv = ["finish", str(project), "--spec", str(spec_path), "--output", str(output)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(layout.main(argv), 0)
+            written = output.read_text()
+            self.assertIn(f'"integratedLUFS": {sentinel}', written)
+            self.assertNotIn("Infinity", written)
+
+    def test_nonstandard_json_constants_refuse(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.tscproj"
+            path.write_text('{"a": NaN}')
+            with self.assertRaises(ValueError):
+                layout.read_project(path)
 
     def test_invalid_specs_refuse(self) -> None:
         cases = [

@@ -46,6 +46,7 @@ from fractions import Fraction
 import json
 import math
 from pathlib import Path
+import re
 import sys
 from typing import Any, Sequence
 
@@ -148,12 +149,13 @@ def cover(region: Sequence[float], band: tuple[int, int], size: tuple[int, int])
     win_w, win_h = CANVAS[0] / scale, band_h / scale
     # Covering never makes the window larger than the region, so it stays inside the source.
     cx, cy = x + w / 2, y + h / 2
-    # Floor the crops so the visible window never falls short of the band.
+    # Floor the crops so the visible window never falls short of the band; clamp
+    # at zero so float rounding at a source edge cannot produce a negative crop.
     crop = [
-        math.floor(cx - win_w / 2),
-        math.floor(cy - win_h / 2),
-        math.floor(width - (cx + win_w / 2)),
-        math.floor(height - (cy + win_h / 2)),
+        max(0, math.floor(cx - win_w / 2)),
+        max(0, math.floor(cy - win_h / 2)),
+        max(0, math.floor(width - (cx + win_w / 2))),
+        max(0, math.floor(height - (cy + win_h / 2))),
     ]
     band_cy = (band[0] + band[1]) / 2
     translation = [
@@ -328,8 +330,33 @@ def finish(doc: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+RAW = "\u0000vp-raw:"
+RAW_TOKEN = re.compile(r'"\\u0000vp-raw:([^"\\]+)"')
+
+
+def raw_float(text: str) -> float | str:
+    """Keep literals that overflow a double (Camtasia's loudness sentinel) verbatim."""
+    value = float(text)
+    return value if math.isfinite(value) else RAW + text
+
+
+def no_constant(text: str) -> Any:
+    raise ValueError(f"{text} is not valid project JSON")
+
+
+def read_project(path: Path) -> dict[str, Any]:
+    return json.loads(
+        path.read_text(encoding="utf-8"), parse_float=raw_float, parse_constant=no_constant
+    )
+
+
+def dumps(data: dict[str, Any]) -> str:
+    text = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False)
+    return RAW_TOKEN.sub(lambda m: m[1], text) + "\n"
+
+
 def write_new(path: Path, data: dict[str, Any]) -> None:
-    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    text = dumps(data)
     if path.exists():
         if path.read_text(encoding="utf-8") != text:
             raise ValueError(f"{path} exists with different content; choose a new output path")
@@ -347,7 +374,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        doc = json.loads(args.project.read_text(encoding="utf-8"))
+        doc = read_project(args.project)
         spec = read_spec(args.spec)
         data = plan(doc, spec) if args.command == "plan" else finish(doc, spec)
         write_new(args.output, data)
