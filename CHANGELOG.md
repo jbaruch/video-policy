@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+### Added
+
+- The brand template's speaker name card now fades in and out: the card
+  fades while the name and title fade in left to right, using Camtasia's
+  native Fade behavior saved by Camtasia itself. The hook stays static so the
+  first frame, which Shorts uses as the thumbnail, is always readable.
+
 ## 0.2.0 — 2026-12-10
 
 ### Added

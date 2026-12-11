@@ -176,6 +176,13 @@ class FinishTests(unittest.TestCase):
         self.assertGreater(lanes[-1]["medias"][0]["start"], 0)
         self.assertEqual([lane["trackIndex"] for lane in lanes], list(range(len(lanes))))
 
+    def test_name_card_fade_still_spans_its_clip_after_finish(self) -> None:
+        clips = by_ident(self.finished())
+        for ident in ("vp-name-card", "vp-name"):
+            fade = clips[ident]["effects"][0]
+            self.assertEqual(fade["effectName"], "fade")
+            self.assertEqual((fade["start"], fade["duration"]), (0, clips[ident]["duration"]))
+
     def test_wrong_line_count_and_unknown_idents_refuse(self) -> None:
         for text in ({"vp-hook": ["ONLY ONE"]}, {"vp-nope": ["X"]}):
             with self.subTest(text=text), self.assertRaises(ValueError):
@@ -258,6 +265,10 @@ class CliTests(unittest.TestCase):
         idents = set(by_ident(doc))
         for ident in ("vp-background", "vp-hook", "vp-captions", "vp-name", "vp-end-text"):
             self.assertIn(ident, idents)
+        # The hook must be readable on the first frame (the Shorts thumbnail), so only
+        # the name card carries a behavior.
+        animated = {k for k, v in by_ident(doc).items() if v.get("effects")}
+        self.assertEqual(animated, {"vp-name-card", "vp-name"})
 
 
 if __name__ == "__main__":
