@@ -28,6 +28,7 @@ licensed Camtasia for Mac on macOS.
 | Skill | Purpose |
 | --- | --- |
 | [camtasia-feature-check](skills/camtasia-feature-check/SKILL.md) | Report agentic-camtasia releases newer than the pipeline's [wishlist](skills/camtasia-feature-check/references/wishlist.json) and which wanted capabilities they unlock. Run it periodically, for example with a scheduled agent. |
+| [short-build](skills/short-build/SKILL.md) | Build and render one branded 1080x1920 short from a take: brand [template](skills/short-build/assets/template.json), slide and speaker bands, top QR code and live captions. To restyle, copy the template to a `.tscproj`, edit and save it in Camtasia, and copy it back; the layout follows its element idents and timing. |
 
 ## Development
 
