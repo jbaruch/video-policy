@@ -1,0 +1,419 @@
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "skills/talk-shorts/scripts"))
+import measure  # noqa: E402
+import transcribe  # noqa: E402
+import verify  # noqa: E402
+import words  # noqa: E402
+
+MASTER = ROOT / "skills/talk-shorts/assets/master.json"
+
+
+def quiet(function, *args, **kwargs):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = function(*args, **kwargs)
+    return code, out.getvalue(), err.getvalue()
+
+
+def whisper_result(*items: tuple[str, float]) -> dict:
+    return {"segments": [{"words": [{"word": text, "start": start} for text, start in items]}]}
+
+
+class TranscribeTests(unittest.TestCase):
+    def test_onsets_are_trimmed_millisecond_strings_that_always_advance(self):
+        result = whisper_result((" Hello", 0.0004), (" world.", 0.5), (" again", 0.5), ("  ", 0.7))
+        self.assertEqual(
+            transcribe.onsets(result),
+            [
+                {"text": "Hello", "start": "0.000"},
+                {"text": "world.", "start": "0.500"},
+                {"text": "again", "start": "0.501"},
+            ],
+        )
+
+    def test_a_recording_without_speech_refuses(self):
+        with self.assertRaises(transcribe.Refusal):
+            transcribe.onsets(whisper_result(("", 1.0)))
+
+    def test_run_writes_the_words_once_and_reuses_them(self):
+        calls = []
+
+        def recognize(path: Path) -> dict:
+            calls.append(path)
+            return whisper_result((" One", 1.25), (" two", 2.0))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+            recording.write_bytes(b"video")
+            first = transcribe.run(recording, output, recognize)
+            second = transcribe.run(recording, output, recognize)
+            saved = json.loads(output.read_text())
+        self.assertEqual(len(calls), 1)
+        self.assertEqual((first["reused"], second["reused"]), (False, True))
+        self.assertEqual(saved["schema_version"], 1)
+        self.assertEqual(saved["words"][0], {"text": "One", "start": "1.250"})
+        self.assertEqual(second["lastStart"], "2.000")
+
+    def test_a_missing_recording_refuses_with_an_exit_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, _, err = quiet(
+                transcribe.main, [str(Path(tmp, "no.mp4")), "--output", str(Path(tmp, "w.json"))]
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("no recording", json.loads(err)["error"])
+
+
+TALK = [
+    {"text": "Who", "start": "0"},
+    {"text": "reviews?", "start": "0.5"},
+    {"text": "Nobody", "start": "1.0"},
+    {"text": "does", "start": "1.4"},
+    {"text": "anymore", "start": "4.0"},
+    {"text": "really.", "start": "4.5"},
+]
+
+
+class WordsTests(unittest.TestCase):
+    def test_lines_break_on_sentence_ends_and_pauses(self):
+        rows = words.lines(TALK, None, None)
+        self.assertEqual(
+            [row["text"] for row in rows], ["Who reviews?", "Nobody does", "anymore really."]
+        )
+        self.assertEqual(rows[1], {"first": 2, "start": 1.0, "end": 4.0, "text": "Nobody does"})
+        self.assertEqual(rows[2]["end"], 5.0)
+
+    def test_lines_keep_only_the_requested_window(self):
+        rows = words.lines(TALK, words.seconds("1.2"), words.seconds("3"))
+        self.assertEqual([row["first"] for row in rows], [2])
+
+    def test_take_lists_words_with_their_ends(self):
+        self.assertEqual(
+            words.take(TALK, words.seconds(1), words.seconds(4)),
+            [
+                {"index": 2, "start": 1.0, "end": 1.4, "text": "Nobody"},
+                {"index": 3, "start": 1.4, "end": 4.0, "text": "does"},
+            ],
+        )
+
+    def test_correct_replaces_and_deletes_checked_words(self):
+        spec = {
+            "schema_version": 1,
+            "edits": [
+                {"index": 2, "expected": "Nobody", "text": "No one"},
+                {"index": 4, "expected": "anymore", "text": ""},
+            ],
+        }
+        kept, applied = words.correct(TALK, spec)
+        self.assertEqual(
+            [w["text"] for w in kept], ["Who", "reviews?", "No one", "does", "really."]
+        )
+        self.assertEqual(kept[2]["start"], "1.0")
+        self.assertEqual(applied[1], {"index": 4, "from": "anymore", "to": ""})
+
+    def test_correct_refuses_stale_or_repeated_edits(self):
+        stale = {"schema_version": 1, "edits": [{"index": 0, "expected": "Why", "text": "How"}]}
+        twice = {
+            "schema_version": 1,
+            "edits": [
+                {"index": 0, "expected": "Who", "text": "Whom"},
+                {"index": 0, "expected": "Who", "text": "Who"},
+            ],
+        }
+        for spec in (stale, twice, {"schema_version": 1, "edits": []}):
+            with self.subTest(spec=spec), self.assertRaises(words.Refusal):
+                words.correct(TALK, spec)
+
+    def test_correct_command_writes_a_new_file_and_never_overwrites_the_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp, "words.json")
+            source.write_text(json.dumps({"schema_version": 1, "words": TALK}))
+            spec = Path(tmp, "edits.json")
+            spec.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "edits": [{"index": 5, "expected": "really.", "text": "really!"}],
+                    }
+                )
+            )
+            output = Path(tmp, "fixed.json")
+            args = ["correct", str(source), "--spec", str(spec), "--output"]
+            first = quiet(words.main, [*args, str(output)])
+            again = quiet(words.main, [*args, str(output)])
+            onto_source = quiet(words.main, [*args, str(source)])
+            fixed = json.loads(output.read_text())
+            untouched = json.loads(source.read_text())
+        self.assertEqual((first[0], again[0], onto_source[0]), (0, 0, 1))
+        self.assertEqual(fixed["words"][5]["text"], "really!")
+        self.assertEqual(untouched["words"][5]["text"], "really.")
+
+    def test_a_file_that_is_not_words_refuses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp, "words.json")
+            bad.write_text(
+                json.dumps({"schema_version": 1, "words": [{"text": "x", "start": 0, "end": 1}]})
+            )
+            code, _, err = quiet(words.main, ["lines", str(bad)])
+        self.assertEqual(code, 1)
+        self.assertIn("text and start", json.loads(err)["error"])
+
+
+SIZE = (1920, 1080)
+
+
+def body(x: float, y: float, w: float = 0.08, h: float = 0.25, confidence: float = 0.8) -> dict:
+    return {"x": x, "y": y, "w": w, "h": h, "confidence": confidence}
+
+
+class ProposalTests(unittest.TestCase):
+    def test_the_body_seen_most_often_sets_the_window(self):
+        rows = [
+            {"faces": [], "bodies": [body(0.10, 0.22), body(0.89, 0.36)]},
+            {"faces": [], "bodies": [body(0.12, 0.22)]},
+            {"faces": [], "bodies": [body(0.14, 0.21)]},
+        ]
+        result = measure.propose(rows, SIZE)
+        x, y, w, h = result["speaker"]
+        self.assertEqual(result["bodyFrames"], 3)
+        self.assertLess(x + w, 0.89 * SIZE[0])
+        self.assertAlmostEqual(w / h, 1080 / 890, places=2)
+        self.assertLess(y, 0.21 * SIZE[1])
+        self.assertEqual(result["others"][0]["frames"], 1)
+
+    def test_a_tie_goes_to_the_cluster_holding_faces(self):
+        face = {"x": 0.92, "y": 0.38, "w": 0.03, "h": 0.05, "confidence": 0.9}
+        rows = [{"faces": [face], "bodies": [body(0.10, 0.22), body(0.89, 0.36)]}]
+        x, _, w, _ = measure.propose(rows, SIZE)["speaker"]
+        self.assertGreater(x + w, 0.89 * SIZE[0])
+
+    def test_distant_detections_below_the_speaker_form_their_own_cluster(self):
+        rows = [{"faces": [], "bodies": [body(0.10, 0.22)]} for _ in range(4)]
+        rows[0]["bodies"].append(body(0.10, 0.57, w=0.15, h=0.2))
+        result = measure.propose(rows, SIZE)
+        self.assertEqual(result["bodyFrames"], 4)
+        self.assertEqual(result["others"][0]["frames"], 1)
+
+    def test_the_window_stays_inside_the_pane(self):
+        rows = [{"faces": [], "bodies": [body(x, 0.22)]} for x in (0.02, 0.15, 0.27)]
+        pane = [30, 150, 570, 705]
+        x, y, w, h = measure.propose(rows, SIZE, pane)["speaker"]
+        self.assertGreaterEqual(x, 30)
+        self.assertLessEqual(x + w, 600)
+        self.assertGreaterEqual(y, 150)
+        self.assertLessEqual(y + h, 855)
+
+    def test_nobody_found_proposes_nothing(self):
+        rows = [{"faces": [], "bodies": [body(0.1, 0.2, confidence=0.2)]}]
+        self.assertIsNone(measure.propose(rows, SIZE)["speaker"])
+
+
+class FakeTools:
+    """Answers ffprobe, ffmpeg and swift calls the way the real tools would."""
+
+    def __init__(self, vision: object, probe: dict | None = None):
+        self.vision = vision
+        self.probe = probe or {"streams": [{"width": 1920, "height": 1080}]}
+        self.calls: list[list[str]] = []
+
+    def __call__(self, command: list[str]) -> str:
+        self.calls.append(command)
+        if command[0] == "ffprobe":
+            return json.dumps(self.probe)
+        if command[0] == "ffmpeg":
+            target = Path(command[-1])
+            if "%04d" in target.name:
+                for n in (1, 2):
+                    (target.parent / f"{n:04d}.jpg").write_bytes(b"jpg")
+            else:
+                target.write_bytes(b"image")
+            return ""
+        return json.dumps(self.vision(command) if callable(self.vision) else self.vision)
+
+
+class MeasureCommandTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+        self.recording = self.dir / "talk.mp4"
+        self.recording.write_bytes(b"video")
+
+    def test_faces_writes_detections_and_a_grid_frame(self):
+        rows = [{"file": "0001.jpg", "faces": [], "bodies": [body(0.1, 0.22)]}]
+        tools = FakeTools(rows)
+        args = [
+            "faces",
+            str(self.recording),
+            "--start",
+            "10",
+            "--end",
+            "30",
+            "--work",
+            str(self.dir / "m"),
+        ]
+        code, out, _ = quiet(measure.main, args, run=tools)
+        result = json.loads(out)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["size"], [1920, 1080])
+        self.assertIsNotNone(result["speaker"])
+        self.assertEqual(json.loads((self.dir / "m/people.json").read_text()), rows)
+        self.assertTrue((self.dir / "m/grid.jpg").is_file())
+
+    def test_faces_refuses_a_pane_outside_the_frame(self):
+        args = [
+            "faces", str(self.recording), "--start", "0", "--end", "5",
+            "--work", str(self.dir / "m"), "--within", "1800,0,400,400",
+        ]  # fmt: skip
+        code, _, err = quiet(measure.main, args, run=FakeTools([]))
+        self.assertEqual(code, 1)
+        self.assertIn("--within", json.loads(err)["error"])
+
+    def test_sheet_draws_both_regions(self):
+        spec = self.dir / "regions.json"
+        spec.write_text(
+            json.dumps(
+                {"regions": {"slide": [630, 150, 1258, 708], "speaker": [30, 188, 570, 470]}}
+            )
+        )
+        tools = FakeTools([])
+        output = self.dir / "sheet.jpg"
+        args = [
+            "sheet",
+            str(self.recording),
+            "--start",
+            "1",
+            "--end",
+            "9",
+            "--spec",
+            str(spec),
+            "--output",
+            str(output),
+        ]
+        code, out, _ = quiet(measure.main, args, run=tools)
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["output"], str(output))
+        filters = tools.calls[-1][tools.calls[-1].index("-vf") + 1]
+        self.assertIn("drawbox=x=630:y=150:w=1258:h=708", filters)
+        self.assertIn("drawbox=x=30:y=188:w=570:h=470", filters)
+
+    def test_sheet_refuses_a_region_outside_the_frame(self):
+        spec = self.dir / "regions.json"
+        spec.write_text(
+            json.dumps({"regions": {"slide": [630, 150, 1300, 708], "speaker": [0, 0, 10, 10]}})
+        )
+        args = [
+            "sheet",
+            str(self.recording),
+            "--start",
+            "1",
+            "--end",
+            "9",
+            "--spec",
+            str(spec),
+            "--output",
+            str(self.dir / "s.jpg"),
+        ]
+        code, _, err = quiet(measure.main, args, run=FakeTools([]))
+        self.assertEqual(code, 1)
+        self.assertIn("regions.slide", json.loads(err)["error"])
+
+
+class VerifyTests(unittest.TestCase):
+    URL = "https://speaking.example"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+        self.render = self.dir / "final.mp4"
+        self.render.write_bytes(b"video")
+        self.spec = self.dir / "spec.json"
+        self.spec.write_text(
+            json.dumps({"schema_version": 1, "take": {"start": "831.96", "end": "888.2"}})
+        )
+
+    def tools(self, duration="56.267", width=1080, audio=True, decoded=("middle", "end")):
+        streams = [{"codec_type": "video", "width": width, "height": 1920}]
+        if audio:
+            streams.append({"codec_type": "audio"})
+
+        def qr(command: list[str]) -> list[dict]:
+            return [
+                {"file": f, "payloads": [self.URL] if Path(f).stem in decoded else []}
+                for f in command[3:]
+            ]
+
+        return FakeTools(qr, {"streams": streams, "format": {"duration": duration}})
+
+    def check(self, tools: FakeTools) -> tuple[int, dict]:
+        args = [
+            str(self.render),
+            "--spec",
+            str(self.spec),
+            "--url",
+            self.URL,
+            "--work",
+            str(self.dir / "review"),
+        ]
+        code, out, _ = quiet(verify.main, args, run=tools)
+        return code, json.loads(out)
+
+    def test_a_good_render_passes_and_leaves_review_frames(self):
+        code, result = self.check(self.tools())
+        self.assertEqual((code, result["ok"], result["failures"]), (0, True, []))
+        self.assertEqual(
+            [Path(f).name for f in result["frames"]], ["hook.png", "middle.png", "end.png"]
+        )
+
+    def test_each_broken_property_is_named(self):
+        cases = {
+            "duration": self.tools(duration="50.0"),
+            "video stream": self.tools(width=720),
+            "audio": self.tools(audio=False),
+            "end-card QR": self.tools(decoded=("middle",)),
+        }
+        for needle, tools in cases.items():
+            with self.subTest(needle=needle):
+                code, result = self.check(tools)
+                self.assertEqual(code, 1)
+                self.assertEqual(len(result["failures"]), 1)
+                self.assertIn(needle, result["failures"][0])
+
+    def test_a_missing_render_refuses(self):
+        self.render.unlink()
+        args = [
+            str(self.render),
+            "--spec",
+            str(self.spec),
+            "--url",
+            self.URL,
+            "--work",
+            str(self.dir / "r"),
+        ]
+        code, _, err = quiet(verify.main, args, run=self.tools())
+        self.assertEqual(code, 1)
+        self.assertIn("short-build", json.loads(err)["error"])
+
+
+class MasterAssetTests(unittest.TestCase):
+    def test_the_master_is_an_empty_landscape_camtasia_project(self):
+        doc = json.loads(MASTER.read_text())
+        lanes = doc["timeline"]["sceneTrack"]["scenes"][0]["csml"]["tracks"]
+        self.assertEqual(doc["version"], "10.0")
+        self.assertEqual((doc["width"], doc["height"]), (1920.0, 1080.0))
+        self.assertEqual([lane["medias"] for lane in lanes], [[], []])
+        self.assertEqual(doc.get("sourceBin", []), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

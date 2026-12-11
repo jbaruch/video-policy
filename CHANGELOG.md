@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 — 2026-12-11
+
+### Added
+
+- `talk-shorts` skill: turns a talk recording into verified shorts. It
+  transcribes the whole talk once with mlx-whisper (`transcribe.py`, a locked
+  `uv` script), lists timed lines and take words and applies checked caption
+  corrections (`words.py`), builds the talk's Camtasia master project from a
+  Camtasia-saved empty project (`assets/master.json`), proposes each take's
+  speaker window from Apple Vision upper-body detection and draws the slide and
+  speaker regions for review (`measure.py`, `vision.swift`), makes the
+  shownotes QR code, hands each take to `short-build`, and checks every render's
+  size, audio, length and both QR codes (`verify.py`). The take-selection guide
+  carries the selection and caption rules from speaker-toolkit's
+  `shorts-producer`.
+
 ## 0.3.0 — 2026-12-11
 
 ### Added
