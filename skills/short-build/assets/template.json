@@ -708,10 +708,10 @@
                       }, 
                       "dynamic-caption-future-word-opacity" : {
                         "type" : "double", 
-                        "defaultValue" : 0.0, 
+                        "defaultValue" : 1.0, 
                         "interp" : "linr"
                       }, 
-                      "dynamic-caption-new-paragraph-for-each-sentence" : 0.0, 
+                      "dynamic-caption-new-paragraph-for-each-sentence" : 1.0, 
                       "dynamic-caption-past-word-opacity" : {
                         "type" : "double", 
                         "defaultValue" : 1.0, 
@@ -719,7 +719,7 @@
                       }, 
                       "dynamic-caption-word-easing-duration" : {
                         "type" : "double", 
-                        "defaultValue" : 0.3, 
+                        "defaultValue" : 0.0, 
                         "interp" : "linr"
                       }, 
                       "dynamic-caption-word-rectangle-color-alpha" : {
@@ -742,7 +742,7 @@
                       }, 
                       "dynamic-caption-word-rectangle-transition-time" : {
                         "type" : "double", 
-                        "defaultValue" : 0.1, 
+                        "defaultValue" : 0.0, 
                         "interp" : "linr"
                       }, 
                       "enable-ligatures" : {

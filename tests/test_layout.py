@@ -121,14 +121,14 @@ class PlanTests(unittest.TestCase):
         )
         for clip in clips[:3]:
             self.assertEqual((clip["mediaStart"], clip["duration"]), ("100", "30"))
-        self.assertEqual((clips[3]["start"], clips[3]["duration"]), (0, "55/2"))
-        self.assertEqual((clips[4]["start"], clips[4]["duration"]), ("55/2", "5/2"))
+        self.assertEqual((clips[3]["start"], clips[3]["duration"]), (0, "30"))
+        self.assertEqual((clips[4]["start"], clips[4]["duration"]), ("30", "5/2"))
         self.assertAlmostEqual(clips[3]["scale"], 216 / 348, places=5)
         self.assertEqual(place["canvas"], {"width": 1080, "height": 1920})
 
-    def test_take_shorter_than_the_end_card_refuses(self) -> None:
-        with self.assertRaises(ValueError):
-            layout.plan(with_sources(template()), spec(take={"start": 0, "end": 2}))
+    def test_end_card_follows_a_take_shorter_than_itself(self) -> None:
+        place = layout.plan(with_sources(template()), spec(take={"start": 0, "end": 2}))
+        self.assertEqual((place["clips"][4]["start"], place["clips"][4]["duration"]), ("2", "5/2"))
 
     def test_unknown_source_refuses(self) -> None:
         with self.assertRaises(ValueError):
@@ -146,12 +146,20 @@ class FinishTests(unittest.TestCase):
         seconds = {
             k: (v["start"] / TICKS, (v["start"] + v["duration"]) / TICKS) for k, v in clips.items()
         }
-        self.assertEqual(seconds["vp-background"], (0, 30))
-        self.assertEqual(seconds["vp-captions"], (0, 30))
-        self.assertEqual(seconds["vp-hook"], (0, 27.5))
-        self.assertEqual(seconds["vp-end-card"], (27.5, 30))
+        self.assertEqual(seconds["vp-background"], (0, 32.5))
+        self.assertEqual(seconds["vp-captions"], (0, 32.5))
+        self.assertEqual(seconds["vp-hook"], (0, 30))
+        self.assertEqual(seconds["vp-end-card"], (30, 32.5))
         self.assertEqual(seconds["vp-name"], (1.0, 4.5))
         self.assertEqual(clips["vp-hook"]["mediaDuration"], clips["vp-hook"]["duration"])
+
+    def test_talk_media_end_with_the_take_before_the_end_card(self) -> None:
+        lanes = layout.lanes(self.finished())
+        media = [m for lane in lanes for m in lane["medias"] if m["_type"] in layout.MEDIA]
+        talk = [m for m in media if m["_type"] in ("VMFile", "AMFile")]
+        self.assertEqual({m["start"] + m["duration"] for m in talk}, {30 * TICKS})
+        end_card = by_ident(self.finished())["vp-end-card"]
+        self.assertEqual(end_card["start"], 30 * TICKS)
 
     def test_text_replaces_lines_and_keeps_each_line_style(self) -> None:
         hook = by_ident(self.finished())["vp-hook"]["def"]
@@ -189,9 +197,9 @@ class FinishTests(unittest.TestCase):
                 self.finished(text=text)
 
     def test_fixed_element_that_does_not_fit_refuses(self) -> None:
-        # A 4 s take ends before the 1.0-4.5 s name card.
+        # A 1 s take and the 2.5 s end card end before the 1.0-4.5 s name card.
         with self.assertRaises(ValueError):
-            self.finished(take={"start": 0, "end": 4})
+            self.finished(take={"start": 0, "end": 1})
 
 
 class CliTests(unittest.TestCase):

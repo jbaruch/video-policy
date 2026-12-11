@@ -6,7 +6,8 @@ Usage:
 
 RENDER is short-build's MP4 and SPEC its spec.json (schema_version 1, whose
 take sets the expected length). Checks: one video stream of CANVAS pixels, an
-audio stream, a duration within DURATION_TOLERANCE seconds of the take, and URL
+audio stream, a duration within DURATION_TOLERANCE seconds of the take plus the
+END_CARD seconds short-build's template plays after it, and URL
 decoded by vision.swift from the header QR (a frame at the middle of the short)
 and from the end-card QR (END_OFFSET seconds before the end). It writes review
 frames into DIR as hook.png (HOOK_OFFSET seconds in), middle.png and end.png,
@@ -32,6 +33,7 @@ from typing import Any, Callable, Sequence
 OWNER = "video-policy-verify"
 CANVAS = (1080, 1920)
 DURATION_TOLERANCE = Fraction(15, 100)
+END_CARD = Fraction(5, 2)
 HOOK_OFFSET = 1.0
 END_OFFSET = 1.0
 TOOL_TIMEOUT = 10 * 60
@@ -104,7 +106,7 @@ def payloads(images: list[Path], run: Runner) -> dict[str, list[str]]:
 def verify(args: argparse.Namespace, run: Runner) -> dict[str, Any]:
     if not args.render.is_file():
         raise Refusal(f"no render at {args.render}; run short-build first")
-    expected = take_seconds(args.spec)
+    expected = take_seconds(args.spec) + END_CARD
     facts = probe(args.render, run)
     duration: Fraction = facts["duration"]
     failures: list[str] = []
@@ -115,7 +117,8 @@ def verify(args: argparse.Namespace, run: Runner) -> dict[str, Any]:
         failures.append("the render has no audio stream")
     if abs(duration - expected) > DURATION_TOLERANCE:
         failures.append(
-            f"duration {float(duration):.3f} s differs from the take's {float(expected):.3f} s"
+            f"duration {float(duration):.3f} s differs from the take and end card's "
+            f"{float(expected):.3f} s"
         )
     args.work.mkdir(parents=True, exist_ok=True)
     length = float(duration)
