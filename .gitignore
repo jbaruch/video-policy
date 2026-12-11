@@ -1,0 +1,25 @@
+.DS_Store
+# ACR-generated native agent files; `acr realize` reproduces them from
+# agents.yaml and .agents/registry.lock, which are committed.
+.claude/
+.codex/
+.cursor/
+.gemini/
+.agents/*
+!.agents/registry.lock
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.cmproj/
+*.tscproj
+*.trec
+*.mp4
+*.mov
+*.wav
+.env
+.env.*
+!.env.example
