@@ -1,0 +1,1492 @@
+{
+  "title" : "video-policy short template", 
+  "description" : "", 
+  "author" : "", 
+  "targetLoudness" : -14.0, 
+  "shouldApplyLoudnessNormalization" : true, 
+  "videoFormatFrameRate" : 30, 
+  "audioFormatSampleRate" : 44100, 
+  "allowSubFrameEditing" : false, 
+  "width" : 1080.0, 
+  "height" : 1920.0, 
+  "version" : "10.0", 
+  "editRate" : 705600000, 
+  "authoringClientName" : {
+    "name" : "Camtasia", 
+    "platform" : "Mac", 
+    "version" : "2027.0.2"
+  }, 
+  "timeline" : {
+    "id" : 1, 
+    "sceneTrack" : {
+      "scenes" : [
+        {
+          "csml" : {
+            "tracks" : [
+              {
+                "trackIndex" : 0, 
+                "medias" : [
+                  {
+                    "id" : 2, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "shape-rectangle", 
+                      "style" : "basic", 
+                      "corner-radius" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-color-blue" : 0.113725, 
+                      "fill-color-green" : 0.07451, 
+                      "fill-color-opacity" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-color-red" : 0.05098, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 1920.0, 
+                        "interp" : "linr"
+                      }, 
+                      "stroke-width" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 1080.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-style" : "solid", 
+                      "stroke-style" : "none"
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-background", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 0, 
+                    "duration" : 14112000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 14112000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 1, 
+                "medias" : [
+                  {
+                    "id" : 3, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "shape-rectangle", 
+                      "style" : "basic", 
+                      "corner-radius" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-color-blue" : 0.419608, 
+                      "fill-color-green" : 1.0, 
+                      "fill-color-opacity" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-color-red" : 0.862745, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 8.0, 
+                        "interp" : "linr"
+                      }, 
+                      "stroke-width" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 1080.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-style" : "solid", 
+                      "stroke-style" : "none"
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-divider", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation1" : -62.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 0, 
+                    "duration" : 14112000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 14112000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 2, 
+                "medias" : [
+                  {
+                    "id" : 4, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "text", 
+                      "style" : "basic", 
+                      "corner-radius" : 8.0, 
+                      "enable-ligatures" : 1.0, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 60.0, 
+                        "interp" : "linr"
+                      }, 
+                      "line-spacing" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-alignment" : 2.0, 
+                      "text-stroke-color-alpha" : 1.0, 
+                      "text-stroke-color-blue" : 0.0, 
+                      "text-stroke-color-green" : 0.0, 
+                      "text-stroke-color-red" : 0.0, 
+                      "text-stroke-width" : 0.0, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 400.0, 
+                        "interp" : "linr"
+                      }, 
+                      "word-wrap" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "horizontal-alignment" : "left", 
+                      "resize-behavior" : "resizeText", 
+                      "text" : "@jbaruch", 
+                      "vertical-alignment" : "center", 
+                      "font" : {
+                        "color-blue" : 0.419608, 
+                        "color-green" : 1.0, 
+                        "color-opacity" : {
+                          "type" : "double", 
+                          "defaultValue" : 1.0, 
+                          "interp" : "linr"
+                        }, 
+                        "color-red" : 0.862745, 
+                        "size" : {
+                          "type" : "double", 
+                          "defaultValue" : 34.0, 
+                          "interp" : "linr"
+                        }, 
+                        "name" : "Montserrat", 
+                        "weight" : "Bold"
+                      }, 
+                      "textAttributes" : {
+                        "type" : "textAttributeList", 
+                        "keyframes" : [
+                          {
+                            "endTime" : 0, 
+                            "time" : 0, 
+                            "value" : [{"name":"fontName","rangeEnd":8,"rangeStart":0,"value":"Montserrat","valueType":"string"},{"name":"fontSize","rangeEnd":8,"rangeStart":0,"value":34.0,"valueType":"double"},{"name":"fontWeight","rangeEnd":8,"rangeStart":0,"value":700,"valueType":"int"},{"name":"fontItalic","rangeEnd":8,"rangeStart":0,"value":0,"valueType":"int"},{"name":"kerning","rangeEnd":8,"rangeStart":0,"value":0.0,"valueType":"double"},{"name":"underline","rangeEnd":8,"rangeStart":0,"value":0,"valueType":"int"},{"name":"strikethrough","rangeEnd":8,"rangeStart":0,"value":0,"valueType":"int"},{"name":"fgColor","rangeEnd":8,"rangeStart":0,"value":"(220,255,107,255)","valueType":"color"}], 
+                            "duration" : 0
+                          }
+                        ]
+                      }
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-handle", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation0" : -300.0, 
+                      "translation1" : 898.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 0, 
+                    "duration" : 14112000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 14112000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 3, 
+                "medias" : [
+                  {
+                    "id" : 5, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "text", 
+                      "style" : "basic", 
+                      "corner-radius" : 8.0, 
+                      "enable-ligatures" : 1.0, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 60.0, 
+                        "interp" : "linr"
+                      }, 
+                      "line-spacing" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-alignment" : 2.0, 
+                      "text-stroke-color-alpha" : 1.0, 
+                      "text-stroke-color-blue" : 0.0, 
+                      "text-stroke-color-green" : 0.0, 
+                      "text-stroke-color-red" : 0.0, 
+                      "text-stroke-width" : 0.0, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 520.0, 
+                        "interp" : "linr"
+                      }, 
+                      "word-wrap" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "horizontal-alignment" : "right", 
+                      "resize-behavior" : "resizeText", 
+                      "text" : "EVENT NAME", 
+                      "vertical-alignment" : "center", 
+                      "font" : {
+                        "color-blue" : 0.698039, 
+                        "color-green" : 0.643137, 
+                        "color-opacity" : {
+                          "type" : "double", 
+                          "defaultValue" : 1.0, 
+                          "interp" : "linr"
+                        }, 
+                        "color-red" : 0.603922, 
+                        "size" : {
+                          "type" : "double", 
+                          "defaultValue" : 30.0, 
+                          "interp" : "linr"
+                        }, 
+                        "name" : "Montserrat", 
+                        "weight" : "Bold"
+                      }, 
+                      "textAttributes" : {
+                        "type" : "textAttributeList", 
+                        "keyframes" : [
+                          {
+                            "endTime" : 0, 
+                            "time" : 0, 
+                            "value" : [{"name":"fontName","rangeEnd":10,"rangeStart":0,"value":"Montserrat","valueType":"string"},{"name":"fontSize","rangeEnd":10,"rangeStart":0,"value":30.0,"valueType":"double"},{"name":"fontWeight","rangeEnd":10,"rangeStart":0,"value":700,"valueType":"int"},{"name":"fontItalic","rangeEnd":10,"rangeStart":0,"value":0,"valueType":"int"},{"name":"kerning","rangeEnd":10,"rangeStart":0,"value":0.0,"valueType":"double"},{"name":"underline","rangeEnd":10,"rangeStart":0,"value":0,"valueType":"int"},{"name":"strikethrough","rangeEnd":10,"rangeStart":0,"value":0,"valueType":"int"},{"name":"fgColor","rangeEnd":10,"rangeStart":0,"value":"(154,164,178,255)","valueType":"color"}], 
+                            "duration" : 0
+                          }
+                        ]
+                      }
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-event", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation0" : 240.0, 
+                      "translation1" : 898.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 0, 
+                    "duration" : 14112000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 14112000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 4, 
+                "medias" : [
+                  {
+                    "id" : 6, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "text", 
+                      "style" : "basic", 
+                      "corner-radius" : 8.0, 
+                      "enable-ligatures" : 1.0, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 250.0, 
+                        "interp" : "linr"
+                      }, 
+                      "line-spacing" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-alignment" : 2.0, 
+                      "text-stroke-color-alpha" : 1.0, 
+                      "text-stroke-color-blue" : 0.0, 
+                      "text-stroke-color-green" : 0.0, 
+                      "text-stroke-color-red" : 0.0, 
+                      "text-stroke-width" : 0.0, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 740.0, 
+                        "interp" : "linr"
+                      }, 
+                      "word-wrap" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "horizontal-alignment" : "left", 
+                      "resize-behavior" : "resizeText", 
+                      "text" : "HOOK LINE ONE\nHOOK LINE TWO", 
+                      "vertical-alignment" : "center", 
+                      "font" : {
+                        "color-blue" : 1.0, 
+                        "color-green" : 1.0, 
+                        "color-opacity" : {
+                          "type" : "double", 
+                          "defaultValue" : 1.0, 
+                          "interp" : "linr"
+                        }, 
+                        "color-red" : 1.0, 
+                        "size" : {
+                          "type" : "double", 
+                          "defaultValue" : 84.0, 
+                          "interp" : "linr"
+                        }, 
+                        "name" : "Bebas Neue", 
+                        "weight" : "Regular"
+                      }, 
+                      "textAttributes" : {
+                        "type" : "textAttributeList", 
+                        "keyframes" : [
+                          {
+                            "endTime" : 0, 
+                            "time" : 0, 
+                            "value" : [{"name":"fontName","rangeEnd":27,"rangeStart":0,"value":"Bebas Neue","valueType":"string"},{"name":"fontSize","rangeEnd":27,"rangeStart":0,"value":84.0,"valueType":"double"},{"name":"fontWeight","rangeEnd":27,"rangeStart":0,"value":400,"valueType":"int"},{"name":"fontItalic","rangeEnd":27,"rangeStart":0,"value":0,"valueType":"int"},{"name":"kerning","rangeEnd":27,"rangeStart":0,"value":0.0,"valueType":"double"},{"name":"underline","rangeEnd":27,"rangeStart":0,"value":0,"valueType":"int"},{"name":"strikethrough","rangeEnd":27,"rangeStart":0,"value":0,"valueType":"int"},{"name":"fgColor","rangeEnd":14,"rangeStart":0,"value":"(255,255,255,255)","valueType":"color"},{"name":"fgColor","rangeEnd":27,"rangeStart":14,"value":"(220,255,107,255)","valueType":"color"}], 
+                            "duration" : 0
+                          }
+                        ]
+                      }
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-hook", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation0" : -130.0, 
+                      "translation1" : 698.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 0, 
+                    "duration" : 12348000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 12348000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 5, 
+                "medias" : [
+                  {
+                    "id" : 7, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "text", 
+                      "style" : "basic", 
+                      "corner-radius" : 8.0, 
+                      "enable-ligatures" : 1.0, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 40.0, 
+                        "interp" : "linr"
+                      }, 
+                      "line-spacing" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-alignment" : 2.0, 
+                      "text-stroke-color-alpha" : 1.0, 
+                      "text-stroke-color-blue" : 0.0, 
+                      "text-stroke-color-green" : 0.0, 
+                      "text-stroke-color-red" : 0.0, 
+                      "text-stroke-width" : 0.0, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 240.0, 
+                        "interp" : "linr"
+                      }, 
+                      "word-wrap" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "horizontal-alignment" : "center", 
+                      "resize-behavior" : "resizeText", 
+                      "text" : "FULL TALK", 
+                      "vertical-alignment" : "center", 
+                      "font" : {
+                        "color-blue" : 0.419608, 
+                        "color-green" : 1.0, 
+                        "color-opacity" : {
+                          "type" : "double", 
+                          "defaultValue" : 1.0, 
+                          "interp" : "linr"
+                        }, 
+                        "color-red" : 0.862745, 
+                        "size" : {
+                          "type" : "double", 
+                          "defaultValue" : 26.0, 
+                          "interp" : "linr"
+                        }, 
+                        "name" : "Montserrat", 
+                        "weight" : "Bold"
+                      }, 
+                      "textAttributes" : {
+                        "type" : "textAttributeList", 
+                        "keyframes" : [
+                          {
+                            "endTime" : 0, 
+                            "time" : 0, 
+                            "value" : [{"name":"fontName","rangeEnd":9,"rangeStart":0,"value":"Montserrat","valueType":"string"},{"name":"fontSize","rangeEnd":9,"rangeStart":0,"value":26.0,"valueType":"double"},{"name":"fontWeight","rangeEnd":9,"rangeStart":0,"value":800,"valueType":"int"},{"name":"fontItalic","rangeEnd":9,"rangeStart":0,"value":0,"valueType":"int"},{"name":"kerning","rangeEnd":9,"rangeStart":0,"value":0.0,"valueType":"double"},{"name":"underline","rangeEnd":9,"rangeStart":0,"value":0,"valueType":"int"},{"name":"strikethrough","rangeEnd":9,"rangeStart":0,"value":0,"valueType":"int"},{"name":"fgColor","rangeEnd":9,"rangeStart":0,"value":"(220,255,107,255)","valueType":"color"}], 
+                            "duration" : 0
+                          }
+                        ]
+                      }
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-qr-label", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation0" : 378.0, 
+                      "translation1" : 572.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 0, 
+                    "duration" : 12348000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 12348000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 6, 
+                "medias" : [
+                  {
+                    "id" : 8, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "text", 
+                      "style" : "caption", 
+                      "corner-radius" : {
+                        "type" : "double", 
+                        "defaultValue" : 6.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-background-corner-radius" : {
+                        "type" : "double", 
+                        "defaultValue" : 51.1186440677964, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-background-fill-color-alpha" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-background-fill-color-blue" : 0.0, 
+                      "dynamic-caption-background-fill-color-green" : 0.0, 
+                      "dynamic-caption-background-fill-color-red" : 0.0, 
+                      "dynamic-caption-block-transition-duration" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-block-transition-reverse" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-current-word-color-alpha" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-current-word-color-blue" : 0.113725, 
+                      "dynamic-caption-current-word-color-green" : 0.07451, 
+                      "dynamic-caption-current-word-color-red" : 0.05098, 
+                      "dynamic-caption-current-word-enabled" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-current-word-extra-scale" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.06, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-current-word-glow-radius" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-current-word-stroke-color-alpha" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-current-word-stroke-color-blue" : 0.0, 
+                      "dynamic-caption-current-word-stroke-color-green" : 0.0, 
+                      "dynamic-caption-current-word-stroke-color-red" : 0.0, 
+                      "dynamic-caption-current-word-stroke-extra-width" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-future-word-opacity" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-new-paragraph-for-each-sentence" : 0.0, 
+                      "dynamic-caption-past-word-opacity" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-word-easing-duration" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.3, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-word-rectangle-color-alpha" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-word-rectangle-color-blue" : 0.419608, 
+                      "dynamic-caption-word-rectangle-color-green" : 1.0, 
+                      "dynamic-caption-word-rectangle-color-red" : 0.862745, 
+                      "dynamic-caption-word-rectangle-corner-radius" : {
+                        "type" : "double", 
+                        "defaultValue" : 14.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-word-rectangle-extra-size" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.18, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-word-rectangle-transition-time" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.1, 
+                        "interp" : "linr"
+                      }, 
+                      "enable-ligatures" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "hasDropShadow" : 0.0, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 190.0, 
+                        "interp" : "linr"
+                      }, 
+                      "line-spacing" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-alignment" : {
+                        "type" : "double", 
+                        "defaultValue" : 2.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-color-alpha" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-color-blue" : 0.113725, 
+                      "text-stroke-color-green" : 0.07451, 
+                      "text-stroke-color-red" : 0.05098, 
+                      "text-stroke-width" : {
+                        "type" : "double", 
+                        "defaultValue" : 10.0, 
+                        "interp" : "linr"
+                      }, 
+                      "tracking" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 860.0, 
+                        "interp" : "linr"
+                      }, 
+                      "word-wrap" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "dynamic-caption-block-transition-name" : "Fade", 
+                      "dynamic-caption-display-name" : "Brand Lime Pill", 
+                      "dynamic-caption-style" : "block", 
+                      "horizontal-alignment" : "center", 
+                      "modifier" : "dynamicCaption", 
+                      "resize-behavior" : "resizeCallout", 
+                      "text" : "ABC", 
+                      "vertical-alignment" : "center", 
+                      "font" : {
+                        "color-blue" : 1.0, 
+                        "color-green" : 1.0, 
+                        "color-opacity" : {
+                          "type" : "double", 
+                          "defaultValue" : 1.0, 
+                          "interp" : "linr"
+                        }, 
+                        "color-red" : 1.0, 
+                        "size" : {
+                          "type" : "double", 
+                          "defaultValue" : 78.0, 
+                          "interp" : "linr"
+                        }, 
+                        "name" : "Montserrat", 
+                        "weight" : "ExtraBold"
+                      }, 
+                      "textAttributes" : {
+                        "type" : "textAttributeList", 
+                        "keyframes" : [
+                          {
+                            "endTime" : 0, 
+                            "time" : 0, 
+                            "value" : [{"name":"fontItalic","rangeEnd":1,"rangeStart":0,"value":0,"valueType":"int"},{"name":"kerning","rangeEnd":1,"rangeStart":0,"value":0.0,"valueType":"double"},{"name":"fontWeight","rangeEnd":1,"rangeStart":0,"value":800,"valueType":"int"},{"name":"underline","rangeEnd":1,"rangeStart":0,"value":0,"valueType":"int"},{"name":"fontSize","rangeEnd":3,"rangeStart":0,"value":78.0,"valueType":"double"},{"name":"strikethrough","rangeEnd":1,"rangeStart":0,"value":0,"valueType":"int"},{"name":"fontName","rangeEnd":3,"rangeStart":0,"value":"Montserrat","valueType":"string"},{"name":"fgColor","rangeEnd":3,"rangeStart":0,"value":"(255,255,255,255)","valueType":"color"}], 
+                            "duration" : 0
+                          }
+                        ]
+                      }
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-captions", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation0" : -50.0, 
+                      "translation1" : -440.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 0, 
+                    "duration" : 14112000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 14112000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 7, 
+                "medias" : [
+                  {
+                    "id" : 9, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "shape-rectangle", 
+                      "style" : "basic", 
+                      "corner-radius" : {
+                        "type" : "double", 
+                        "defaultValue" : 16.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-color-blue" : 0.113725, 
+                      "fill-color-green" : 0.07451, 
+                      "fill-color-opacity" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.88, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-color-red" : 0.05098, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 112.0, 
+                        "interp" : "linr"
+                      }, 
+                      "stroke-width" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 560.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-style" : "solid", 
+                      "stroke-style" : "none"
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-name-card", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation0" : -220.0, 
+                      "translation1" : -150.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 705600000, 
+                    "duration" : 2469600000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 2469600000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 8, 
+                "medias" : [
+                  {
+                    "id" : 10, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "text", 
+                      "style" : "basic", 
+                      "corner-radius" : 8.0, 
+                      "enable-ligatures" : 1.0, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 100.0, 
+                        "interp" : "linr"
+                      }, 
+                      "line-spacing" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-alignment" : 2.0, 
+                      "text-stroke-color-alpha" : 1.0, 
+                      "text-stroke-color-blue" : 0.0, 
+                      "text-stroke-color-green" : 0.0, 
+                      "text-stroke-color-red" : 0.0, 
+                      "text-stroke-width" : 0.0, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 520.0, 
+                        "interp" : "linr"
+                      }, 
+                      "word-wrap" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "horizontal-alignment" : "left", 
+                      "resize-behavior" : "resizeText", 
+                      "text" : "SPEAKER NAME\nSpeaker title", 
+                      "vertical-alignment" : "center", 
+                      "font" : {
+                        "color-blue" : 1.0, 
+                        "color-green" : 1.0, 
+                        "color-opacity" : {
+                          "type" : "double", 
+                          "defaultValue" : 1.0, 
+                          "interp" : "linr"
+                        }, 
+                        "color-red" : 1.0, 
+                        "size" : {
+                          "type" : "double", 
+                          "defaultValue" : 34.0, 
+                          "interp" : "linr"
+                        }, 
+                        "name" : "Montserrat", 
+                        "weight" : "Bold"
+                      }, 
+                      "textAttributes" : {
+                        "type" : "textAttributeList", 
+                        "keyframes" : [
+                          {
+                            "endTime" : 0, 
+                            "time" : 0, 
+                            "value" : [{"name":"fontName","rangeEnd":26,"rangeStart":0,"value":"Montserrat","valueType":"string"},{"name":"fontSize","rangeEnd":26,"rangeStart":0,"value":34.0,"valueType":"double"},{"name":"fontWeight","rangeEnd":26,"rangeStart":0,"value":800,"valueType":"int"},{"name":"fontItalic","rangeEnd":26,"rangeStart":0,"value":0,"valueType":"int"},{"name":"kerning","rangeEnd":26,"rangeStart":0,"value":0.0,"valueType":"double"},{"name":"underline","rangeEnd":26,"rangeStart":0,"value":0,"valueType":"int"},{"name":"strikethrough","rangeEnd":26,"rangeStart":0,"value":0,"valueType":"int"},{"name":"fgColor","rangeEnd":13,"rangeStart":0,"value":"(255,255,255,255)","valueType":"color"},{"name":"fgColor","rangeEnd":26,"rangeStart":13,"value":"(220,255,107,255)","valueType":"color"}], 
+                            "duration" : 0
+                          }
+                        ]
+                      }
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-name", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation0" : -220.0, 
+                      "translation1" : -150.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 705600000, 
+                    "duration" : 2469600000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 2469600000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 9, 
+                "medias" : [
+                  {
+                    "id" : 11, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "shape-rectangle", 
+                      "style" : "basic", 
+                      "corner-radius" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-color-blue" : 0.113725, 
+                      "fill-color-green" : 0.07451, 
+                      "fill-color-opacity" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-color-red" : 0.05098, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 1920.0, 
+                        "interp" : "linr"
+                      }, 
+                      "stroke-width" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 1080.0, 
+                        "interp" : "linr"
+                      }, 
+                      "fill-style" : "solid", 
+                      "stroke-style" : "none"
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-end-card", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 12348000000, 
+                    "duration" : 1764000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 1764000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }, 
+              {
+                "trackIndex" : 10, 
+                "medias" : [
+                  {
+                    "id" : 12, 
+                    "_type" : "Callout", 
+                    "def" : {
+                      "kind" : "remix", 
+                      "shape" : "text", 
+                      "style" : "basic", 
+                      "corner-radius" : 8.0, 
+                      "enable-ligatures" : 1.0, 
+                      "height" : {
+                        "type" : "double", 
+                        "defaultValue" : 260.0, 
+                        "interp" : "linr"
+                      }, 
+                      "line-spacing" : {
+                        "type" : "double", 
+                        "defaultValue" : 0.0, 
+                        "interp" : "linr"
+                      }, 
+                      "text-stroke-alignment" : 2.0, 
+                      "text-stroke-color-alpha" : 1.0, 
+                      "text-stroke-color-blue" : 0.0, 
+                      "text-stroke-color-green" : 0.0, 
+                      "text-stroke-color-red" : 0.0, 
+                      "text-stroke-width" : 0.0, 
+                      "width" : {
+                        "type" : "double", 
+                        "defaultValue" : 960.0, 
+                        "interp" : "linr"
+                      }, 
+                      "word-wrap" : {
+                        "type" : "double", 
+                        "defaultValue" : 1.0, 
+                        "interp" : "linr"
+                      }, 
+                      "horizontal-alignment" : "center", 
+                      "resize-behavior" : "resizeText", 
+                      "text" : "WATCH THE FULL TALK\nspeaking.jbaru.ch", 
+                      "vertical-alignment" : "center", 
+                      "font" : {
+                        "color-blue" : 1.0, 
+                        "color-green" : 1.0, 
+                        "color-opacity" : {
+                          "type" : "double", 
+                          "defaultValue" : 1.0, 
+                          "interp" : "linr"
+                        }, 
+                        "color-red" : 1.0, 
+                        "size" : {
+                          "type" : "double", 
+                          "defaultValue" : 96.0, 
+                          "interp" : "linr"
+                        }, 
+                        "name" : "Bebas Neue", 
+                        "weight" : "Regular"
+                      }, 
+                      "textAttributes" : {
+                        "type" : "textAttributeList", 
+                        "keyframes" : [
+                          {
+                            "endTime" : 0, 
+                            "time" : 0, 
+                            "value" : [{"name":"fontName","rangeEnd":37,"rangeStart":0,"value":"Bebas Neue","valueType":"string"},{"name":"fontSize","rangeEnd":37,"rangeStart":0,"value":96.0,"valueType":"double"},{"name":"fontWeight","rangeEnd":37,"rangeStart":0,"value":400,"valueType":"int"},{"name":"fontItalic","rangeEnd":37,"rangeStart":0,"value":0,"valueType":"int"},{"name":"kerning","rangeEnd":37,"rangeStart":0,"value":0.0,"valueType":"double"},{"name":"underline","rangeEnd":37,"rangeStart":0,"value":0,"valueType":"int"},{"name":"strikethrough","rangeEnd":37,"rangeStart":0,"value":0,"valueType":"int"},{"name":"fgColor","rangeEnd":20,"rangeStart":0,"value":"(255,255,255,255)","valueType":"color"},{"name":"fgColor","rangeEnd":37,"rangeStart":20,"value":"(220,255,107,255)","valueType":"color"}], 
+                            "duration" : 0
+                          }
+                        ]
+                      }
+                    }, 
+                    "attributes" : {
+                      "ident" : "vp-end-text", 
+                      "autoRotateText" : true
+                    }, 
+                    "parameters" : {
+                      "translation1" : 400.0, 
+                      "geometryCrop0" : 0.0, 
+                      "geometryCrop1" : 0.0, 
+                      "geometryCrop2" : 0.0, 
+                      "geometryCrop3" : 0.0
+                    }, 
+                    "effects" : [
+                    ], 
+                    "start" : 12348000000, 
+                    "duration" : 1764000000, 
+                    "mediaStart" : 0, 
+                    "mediaDuration" : 1764000000, 
+                    "scalar" : 1, 
+                    "metadata" : {
+                      "AppliedThemeId" : "", 
+                      "audiateLinkedSession" : "", 
+                      "clipSpeedAttribute" : 
+                        {
+                          "type" : "bool", 
+                          "value" : false
+                        }, 
+                      "colorAttribute" : 
+                        {
+                          "type" : "color", 
+                          "value" : [ 0, 0, 0, 0]
+                        }, 
+                      "effectApplied" : "none"
+                    }, 
+                    "animationTracks" : {
+                    }
+                  }
+                ], 
+                "parameters" : {
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }, 
+    "trackAttributes" : [
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }, 
+      {
+        "ident" : "", 
+        "audioMuted" : false, 
+        "videoHidden" : false, 
+        "magnetic" : false, 
+        "matte" : 0, 
+        "solo" : false, 
+        "metadata" : {
+          "IsLocked" : "False", 
+          "WinTrackHeight" : "56", 
+          "trackHeight" : "78"
+        }
+      }
+    ], 
+    "parameters" : {
+    }, 
+    "captionAttributes" : {
+      "enabled" : true, 
+      "fontName" : "Arial", 
+      "fontSize" : 60, 
+      "backgroundColor" : [ 0, 0, 0, 191], 
+      "foregroundColor" : [ 255, 255, 255, 255], 
+      "lang" : "en", 
+      "alignment" : 0, 
+      "defaultFontSize" : true, 
+      "opacity" : 0.5, 
+      "backgroundEnabled" : true, 
+      "backgroundOnlyAroundText" : true
+    }, 
+    "gain" : 1.0, 
+    "legacyAttenuateAudioMix" : false, 
+    "backgroundColor" : [ 0, 0, 0, 255]
+  }, 
+  "metadata" : {
+    "CanvasSizeWarning" : 
+      {
+        "type" : "int", 
+        "value" : 1
+      }, 
+    "CanvasZoom" : 
+      {
+        "type" : "int", 
+        "value" : 84
+      }, 
+    "Date" : "2024-04-19 04:50:47 PM", 
+    "HardlinkProjectMedia" : 
+      {
+        "type" : "bool", 
+        "value" : false
+      }, 
+    "IsAutoSave" : 
+      {
+        "type" : "bool", 
+        "value" : false
+      }, 
+    "IsStandalone" : 
+      {
+        "type" : "bool", 
+        "value" : true
+      }, 
+    "Language" : "ENU", 
+    "ProfileName" : "", 
+    "ProjectDimensionsChanged" : "1", 
+    "ProjectThumbnail" : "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", 
+    "QuizCount" : 
+      {
+        "type" : "int", 
+        "value" : 2
+      }, 
+    "RulerGuidesX" : [], 
+    "RulerGuidesY" : [], 
+    "RulerShowing" : 
+      {
+        "type" : "bool", 
+        "value" : false
+      }, 
+    "Title" : "DynamicCaptionPreview", 
+    "audioNarrationNotes" : "", 
+    "calloutStyle" : "Basic", 
+    "commandCount" : 
+      {
+        "type" : "int", 
+        "value" : 145
+      }, 
+    "firstMedia" : 
+      {
+        "type" : "bool", 
+        "value" : true
+      }, 
+    "hasNotifiedAboutHFRMedia" : 
+      {
+        "type" : "bool", 
+        "value" : false
+      }, 
+    "projectDuration" : "00:20"
+  }
+}
