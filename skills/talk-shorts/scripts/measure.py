@@ -14,8 +14,10 @@ in the most frames (ties go to the cluster holding more detected faces, then
 the larger one): BODY_HEIGHTS median body heights tall at the speaker band's
 aspect, widened to keep every clustered body plus BODY_MARGIN body widths on
 each side, its top HEADROOM body heights above the highest body. The window is
-moved inside the frame, or inside --within (the speaker's pane of a composite
-recording, in recording pixels), and shrunk only when larger than that area. Stdout adds
+moved inside the frame and shrunk only when larger than the frame. With
+--within (the speaker's pane of a composite recording, in recording pixels),
+only bodies centred inside the pane are clustered and the window is kept
+inside the pane instead. Stdout adds
 size [width, height], frames, bodyFrames (frames with a clustered body),
 speaker [x, y, w, h] or null when nobody was found, and upscale (speaker band
 height over window height). Other clusters are listed in others as
@@ -121,8 +123,10 @@ def centre(item: dict[str, Any]) -> tuple[float, float]:
     return item["x"] + item["w"] / 2, item["y"] + item["h"] / 2
 
 
-def clusters(rows: list[dict[str, Any]], size: tuple[int, int]) -> list[list[dict[str, Any]]]:
-    """Group confident upper bodies by centre; each body keeps its frame index."""
+def clusters(
+    rows: list[dict[str, Any]], size: tuple[int, int], area: list[int]
+) -> list[list[dict[str, Any]]]:
+    """Group confident upper bodies centred in area; each body keeps its frame index."""
     groups: list[list[dict[str, Any]]] = []
     for frame, row in enumerate(rows):
         for body in row.get("bodies", []):
@@ -130,6 +134,8 @@ def clusters(rows: list[dict[str, Any]], size: tuple[int, int]) -> list[list[dic
                 continue
             item = pixels(body, size, frame)
             x, y = centre(item)
+            if not (area[0] <= x <= area[0] + area[2] and area[1] <= y <= area[1] + area[3]):
+                continue
             for group in groups:
                 mx = statistics.median(centre(g)[0] for g in group)
                 my = statistics.median(centre(g)[1] for g in group)
@@ -192,14 +198,15 @@ def propose(
     def frames(group: list[dict[str, Any]]) -> int:
         return len({g["frame"] for g in group})
 
+    area = area or [0, 0, size[0], size[1]]
     groups = sorted(
-        clusters(rows, size),
+        clusters(rows, size, area),
         key=lambda g: (frames(g), face_hits(g, rows, size), sum(b["w"] * b["h"] for b in g)),
         reverse=True,
     )
     if not groups:
         return {"speaker": None, "bodyFrames": 0, "upscale": None, "others": []}
-    box = speaker_window(groups[0], area or [0, 0, size[0], size[1]])
+    box = speaker_window(groups[0], area)
     return {
         "speaker": box,
         "bodyFrames": frames(groups[0]),

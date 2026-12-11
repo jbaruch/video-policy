@@ -56,7 +56,9 @@ def load(path: Path) -> list[dict[str, Any]]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise Refusal(f"cannot read the words file {path}: {exc}") from exc
-    words = data.get("words") if isinstance(data, dict) else None
+    if not isinstance(data, dict):
+        raise Refusal(f"{path} is not a schema_version 1 words file; run transcribe.py")
+    words = data.get("words")
     if data.get("schema_version") != 1 or not isinstance(words, list) or not words:
         raise Refusal(f"{path} is not a schema_version 1 words file; run transcribe.py")
     for word in words:

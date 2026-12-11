@@ -158,14 +158,17 @@ class WordsTests(unittest.TestCase):
         self.assertEqual(untouched["words"][5]["text"], "really.")
 
     def test_a_file_that_is_not_words_refuses(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            bad = Path(tmp, "words.json")
-            bad.write_text(
-                json.dumps({"schema_version": 1, "words": [{"text": "x", "start": 0, "end": 1}]})
-            )
-            code, _, err = quiet(words.main, ["lines", str(bad)])
-        self.assertEqual(code, 1)
-        self.assertIn("text and start", json.loads(err)["error"])
+        cases = {
+            "text and start": {"schema_version": 1, "words": [{"text": "x", "start": 0, "end": 1}]},
+            "run transcribe.py": [],
+        }
+        for needle, content in cases.items():
+            with self.subTest(needle=needle), tempfile.TemporaryDirectory() as tmp:
+                bad = Path(tmp, "words.json")
+                bad.write_text(json.dumps(content))
+                code, _, err = quiet(words.main, ["lines", str(bad)])
+                self.assertEqual(code, 1)
+                self.assertIn(needle, json.loads(err)["error"])
 
 
 SIZE = (1920, 1080)
@@ -211,6 +214,16 @@ class ProposalTests(unittest.TestCase):
         self.assertLessEqual(x + w, 600)
         self.assertGreaterEqual(y, 150)
         self.assertLessEqual(y + h, 855)
+
+    def test_a_pane_excludes_people_outside_it_from_the_choice(self):
+        pictured = body(0.89, 0.36)
+        rows = [{"faces": [], "bodies": [pictured, body(0.10, 0.22)]} for _ in range(3)]
+        rows[2]["bodies"] = [pictured]
+        result = measure.propose(rows, SIZE, [30, 150, 570, 705])
+        self.assertEqual(result["bodyFrames"], 2)
+        self.assertEqual(result["others"], [])
+        x, _, w, _ = result["speaker"]
+        self.assertLessEqual(x + w, 600)
 
     def test_nobody_found_proposes_nothing(self):
         rows = [{"faces": [], "bodies": [body(0.1, 0.2, confidence=0.2)]}]

@@ -52,5 +52,6 @@ recorded tool output. Validate it by hand on a Mac after changing it:
    `swift vision.swift qr qr.png`: the payload is `https://example.com`.
 2. `python3 measure.py faces <talk.mp4> --start S --end E --work m` on a
    stage recording: `bodyFrames` covers most `frames` and `m/grid.jpg` shows
-   `speaker` around the speaker's head and torso. Releases publish when a `vX.Y.Z` tag matching
-`agent-plugin.yaml` is pushed.
+   `speaker` around the speaker's head and torso.
+
+Releases publish when a `vX.Y.Z` tag matching `agent-plugin.yaml` is pushed.
