@@ -22,9 +22,14 @@ speaker band below) and the band-shaped window at the region's centre is kept. t
 (vp-event, vp-hook, vp-name, vp-end-text, ...): one string per template line,
 each keeping that line's style.
 
+The short runs for the take and then the template's end card: speaker and
+slide video, talk audio and the header QR span the take, and the end card
+follows it, so the take's last sentence finishes before the end card covers
+the frame.
+
 plan writes an agentic-camtasia `timeline.py place` spec: speaker and slide video,
-talk audio, the header QR for the body of the short and the end-card QR, on new
-lanes above the template. finish retimes the template overlays to the take,
+talk audio, the header QR for the take and the end-card QR after it, on new
+lanes above the template. finish retimes the template overlays to the short,
 replaces text, and reorders lanes so the background stays at the bottom, the
 talk media sit above it under every overlay, and the end-card QR stays on top.
 Overlay timing comes from the template: elements spanning the whole template
@@ -83,6 +88,12 @@ def template_length(doc: dict[str, Any]) -> int:
     if not ends:
         raise ValueError("the project has no template elements")
     return max(ends)
+
+
+def overlays(doc: dict[str, Any]) -> dict[str, Any]:
+    """The template part of a project: its lanes that hold no talk or QR media."""
+    tracks = [lane for lane in lanes(doc) if all(m["_type"] not in MEDIA for m in lane["medias"])]
+    return {"timeline": {"sceneTrack": {"scenes": [{"csml": {"tracks": tracks}}]}}}
 
 
 def tail_ticks(doc: dict[str, Any]) -> int:
@@ -179,12 +190,9 @@ def plan(doc: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
     qr = source(doc, spec["qrSourceId"])
     start, end = seconds(spec["take"]["start"]), seconds(spec["take"]["end"])
     duration = end - start
-    tail = Fraction(tail_ticks(doc), TICKS)
-    if duration <= tail:
-        raise ValueError(f"the take must be longer than the {float(tail)} s end card")
+    tail = Fraction(tail_ticks(overlays(doc)), TICKS)
     size = (talk["rect"][2], talk["rect"][3])
     first = len(lanes(doc))
-    body = str(duration - tail)
     clips = [
         {
             "track": first,
@@ -217,14 +225,14 @@ def plan(doc: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
             "source": qr["id"],
             "stream": "image",
             "start": 0,
-            "duration": body,
+            "duration": str(duration),
             **square(HEADER_QR, qr),
         },
         {
             "track": first + 4,
             "source": qr["id"],
             "stream": "image",
-            "start": body,
+            "start": str(duration),
             "duration": str(tail),
             **square(END_QR, qr),
         },
@@ -265,26 +273,10 @@ def replace_text(definition: dict[str, Any], lines: list[str], ident: str) -> No
 
 def finish(doc: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
     result = copy.deepcopy(doc)
-    duration = round((seconds(spec["take"]["end"]) - seconds(spec["take"]["start"])) * TICKS)
-    length = template_length(
-        {
-            "timeline": {
-                "sceneTrack": {
-                    "scenes": [
-                        {
-                            "csml": {
-                                "tracks": [
-                                    lane
-                                    for lane in lanes(doc)
-                                    if all(m["_type"] not in MEDIA for m in lane["medias"])
-                                ]
-                            }
-                        }
-                    ]
-                }
-            }
-        }
-    )
+    template = overlays(doc)
+    length = template_length(template)
+    take = round((seconds(spec["take"]["end"]) - seconds(spec["take"]["start"])) * TICKS)
+    duration = take + tail_ticks(template)
     texts = dict(spec.get("text", {}))
     overlay, media, top = [], [], []
     for index, lane in enumerate(lanes(result)):
@@ -306,7 +298,7 @@ def finish(doc: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
                 new_start, new_end = start, end
             if not 0 <= new_start < new_end <= duration:
                 raise ValueError(
-                    f"{clip['attributes'].get('ident')} does not fit a {duration / TICKS:.2f} s take"
+                    f"{clip['attributes'].get('ident')} does not fit a {duration / TICKS:.2f} s short"
                 )
             clip["start"], clip["duration"] = new_start, new_end - new_start
             clip["mediaDuration"] = clip["duration"]

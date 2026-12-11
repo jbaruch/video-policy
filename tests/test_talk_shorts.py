@@ -10,6 +10,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/talk-shorts/scripts"))
+sys.path.insert(0, str(ROOT / "skills/short-build/scripts"))
+import layout  # noqa: E402
 import measure  # noqa: E402
 import transcribe  # noqa: E402
 import verify  # noqa: E402
@@ -355,7 +357,7 @@ class VerifyTests(unittest.TestCase):
             json.dumps({"schema_version": 1, "take": {"start": "831.96", "end": "888.2"}})
         )
 
-    def tools(self, duration="56.267", width=1080, audio=True, decoded=("middle", "end")):
+    def tools(self, duration="58.767", width=1080, audio=True, decoded=("middle", "end")):
         streams = [{"codec_type": "video", "width": width, "height": 1920}]
         if audio:
             streams.append({"codec_type": "audio"})
@@ -387,6 +389,16 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(
             [Path(f).name for f in result["frames"]], ["hook.png", "middle.png", "end.png"]
         )
+
+    def test_a_render_whose_end_card_covers_the_take_fails(self):
+        code, result = self.check(self.tools(duration="56.267"))
+        self.assertEqual(code, 1)
+        self.assertTrue(any("duration" in f for f in result["failures"]))
+
+    def test_end_card_matches_the_short_build_template(self):
+        template = json.loads((ROOT / "skills/short-build/assets/template.json").read_text())
+        ticks = layout.tail_ticks(template)
+        self.assertEqual(verify.END_CARD * layout.TICKS, ticks)
 
     def test_each_broken_property_is_named(self):
         cases = {
