@@ -1,13 +1,13 @@
 [project]
 name = "video-policy"
-version = "0.3.0"
+version = "0.4.0"
 description = "Vertical talk shorts with Camtasia, as an ACR plugin"
 requires-python = ">=3.11"
 dependencies = []
 
 [tool.pyright]
-include = ["skills/camtasia-feature-check/scripts", "skills/short-build/scripts", "tests", "scripts"]
-extraPaths = ["skills/camtasia-feature-check/scripts", "skills/short-build/scripts", "scripts"]
+include = ["skills/camtasia-feature-check/scripts", "skills/short-build/scripts", "skills/talk-shorts/scripts", "tests", "scripts"]
+extraPaths = ["skills/camtasia-feature-check/scripts", "skills/short-build/scripts", "skills/talk-shorts/scripts", "scripts"]
 pythonVersion = "3.11"
 typeCheckingMode = "basic"
 
