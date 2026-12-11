@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "source": "jbaruch/agentic-camtasia",
+  "checkedThrough": "0.73.0",
+  "items": [
+    {
+      "id": "caption-auto-fit",
+      "want": "Automatic dynamic-caption font fitting and disabled wrapping, so long words never overflow the caption box",
+      "status": "wanted"
+    },
+    {
+      "id": "caption-display-controls",
+      "want": "Remaining dynamic-caption display controls and rich-text forms for the lime word pill",
+      "status": "wanted"
+    },
+    {
+      "id": "animated-quick-properties",
+      "want": "Animated, themed Quick Property controls for the name card and end card",
+      "status": "wanted"
+    },
+    {
+      "id": "effect-point-controls",
+      "want": "Further visual-effect point and resource controls, such as spotlight positions that follow a slide detail",
+      "status": "wanted"
+    },
+    {
+      "id": "matte-container-forms",
+      "want": "Mattes on further container forms, for shaped reveals of the slide or speaker band",
+      "status": "wanted"
+    },
+    {
+      "id": "font-closure",
+      "want": "Font activation and dependency closure, so brand fonts render on any export machine",
+      "status": "wanted"
+    },
+    {
+      "id": "slide-zoom",
+      "want": "Animated zoom and pan on the slide band for dense slides and live demos",
+      "status": "available"
+    },
+    {
+      "id": "keyword-pops",
+      "want": "Animated one-word text accents and time-skip tags from native callout templates",
+      "status": "available"
+    },
+    {
+      "id": "sketch-arrows",
+      "want": "Sketch Motion arrows and circles drawing attention to a slide detail",
+      "status": "available"
+    },
+    {
+      "id": "background-removal",
+      "want": "AI background removal on the speaker band, replacing distracting stage walls with the brand navy",
+      "status": "available"
+    },
+    {
+      "id": "color-lut",
+      "want": "Color LUT grading for poorly lit conference rooms",
+      "status": "available"
+    },
+    {
+      "id": "cut-fades",
+      "want": "Fade transitions at jump cuts inside a take",
+      "status": "available"
+    }
+  ]
+}
