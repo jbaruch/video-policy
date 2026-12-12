@@ -1,12 +1,12 @@
 .DS_Store
-# ACR-generated native agent files; `acr realize` reproduces them from
-# agents.yaml and .agents/registry.lock, which are committed.
+# ACR-generated native agent files and runtime state; `acr realize`
+# reproduces them from agents.yaml. Under `freshness: install` the
+# registry lock is runtime state, so it is not committed.
 .claude/
 .codex/
 .cursor/
 .gemini/
-.agents/*
-!.agents/registry.lock
+.agents/
 .venv/
 __pycache__/
 *.py[cod]
