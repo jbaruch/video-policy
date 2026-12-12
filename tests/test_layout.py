@@ -278,6 +278,39 @@ class CliTests(unittest.TestCase):
         animated = {k for k, v in by_ident(doc).items() if v.get("effects")}
         self.assertEqual(animated, {"vp-name-card", "vp-name"})
 
+    def test_shipped_captions_keep_the_current_word_readable_off_the_pill(self) -> None:
+        # When the highlight moves, the renderer can draw a frame where the current-word
+        # text sits off the pill; a stroke in the pill's color keeps it readable there.
+        def value(params: dict, key: str) -> float:
+            entry = params[key]
+            return entry["defaultValue"] if isinstance(entry, dict) else entry
+
+        def find(node):
+            if isinstance(node, dict):
+                if "dynamic-caption-word-rectangle-color-red" in node:
+                    return node
+                for child in node.values():
+                    found = find(child)
+                    if found is not None:
+                        return found
+            elif isinstance(node, list):
+                for child in node:
+                    found = find(child)
+                    if found is not None:
+                        return found
+            return None
+
+        params = find(by_ident(template())["vp-captions"])
+        self.assertIsNotNone(params)
+        for channel in ("red", "green", "blue", "alpha"):
+            self.assertEqual(
+                value(params, f"dynamic-caption-current-word-stroke-color-{channel}"),
+                value(params, f"dynamic-caption-word-rectangle-color-{channel}"),
+            )
+        self.assertGreater(value(params, "dynamic-caption-current-word-stroke-extra-width"), 0)
+        self.assertEqual(value(params, "dynamic-caption-future-word-opacity"), 1.0)
+        self.assertEqual(value(params, "dynamic-caption-word-easing-duration"), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -695,15 +695,15 @@
                       }, 
                       "dynamic-caption-current-word-stroke-color-alpha" : {
                         "type" : "double", 
-                        "defaultValue" : 0.0, 
+                        "defaultValue" : 1.0, 
                         "interp" : "linr"
                       }, 
-                      "dynamic-caption-current-word-stroke-color-blue" : 0.0, 
-                      "dynamic-caption-current-word-stroke-color-green" : 0.0, 
-                      "dynamic-caption-current-word-stroke-color-red" : 0.0, 
+                      "dynamic-caption-current-word-stroke-color-blue" : 0.419608, 
+                      "dynamic-caption-current-word-stroke-color-green" : 1.0, 
+                      "dynamic-caption-current-word-stroke-color-red" : 0.862745, 
                       "dynamic-caption-current-word-stroke-extra-width" : {
                         "type" : "double", 
-                        "defaultValue" : 0.0, 
+                        "defaultValue" : 0.3, 
                         "interp" : "linr"
                       }, 
                       "dynamic-caption-future-word-opacity" : {
@@ -742,7 +742,7 @@
                       }, 
                       "dynamic-caption-word-rectangle-transition-time" : {
                         "type" : "double", 
-                        "defaultValue" : 0.0, 
+                        "defaultValue" : 0.05, 
                         "interp" : "linr"
                       }, 
                       "enable-ligatures" : {
