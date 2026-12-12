@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.2 — 2026-12-11
+
+### Fixed
+
+- `short-build` captions no longer blink as the highlight moves. 0.4.1 removed
+  the fade, but on the frame where the highlight moves Camtasia still drew
+  both words in the dark highlight color without the pill, roughly every
+  three seconds. The current word now carries a lime stroke that blends into
+  the pill, and the pill slides for 0.05 s, so the words stay readable on
+  that frame (#11).
+
 ## 0.4.1 — 2026-12-11
 
 ### Fixed
