@@ -53,7 +53,7 @@ import math
 from pathlib import Path
 import re
 import sys
-from typing import Any, Sequence
+from typing import Any, NamedTuple, Sequence
 
 TICKS = 705600000
 CANVAS = (1080, 1920)
@@ -64,6 +64,31 @@ SPEAKER_BAND = (1030, 1920)
 HEADER_QR = (918, 258, 216)
 END_QR = (540, 1000, 480)
 MEDIA = frozenset({"VMFile", "AMFile", "IMFile"})
+
+
+class SpeakerOverlays(NamedTuple):
+    card_bottom: float
+    captions_top: float
+    card_start: Fraction
+    card_end: Fraction
+
+
+def speaker_overlays(doc: dict[str, Any]) -> SpeakerOverlays:
+    """Overlay bounds from the speaker band top, with card timing in take seconds."""
+    clips = {m["attributes"].get("ident"): m for lane in lanes(doc) for m in lane["medias"]}
+    card, captions = clips["vp-name-card"], clips["vp-captions"]
+
+    def edge(clip: dict[str, Any], side: int) -> float:
+        height = clip["def"]["height"]["defaultValue"]
+        centre = CANVAS[1] / 2 - clip["parameters"]["translation1"]
+        return centre + side * height / 2 - SPEAKER_BAND[0]
+
+    return SpeakerOverlays(
+        edge(card, 1),
+        edge(captions, -1),
+        Fraction(card["start"], TICKS),
+        Fraction(card["start"] + card["duration"], TICKS),
+    )
 
 
 def seconds(value: Any) -> Fraction:
