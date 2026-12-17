@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.11"
 # # Renew monthly with Dependabot's uv update: uv lock --script transcribe.py --upgrade
-# dependencies = ["mlx-whisper==0.4.3", "fonttools==4.69.1"]
+# dependencies = ["mlx-whisper==0.4.3"]
 # ///
 """Transcribe a whole talk recording into word onsets for its master project.
 
@@ -40,15 +40,20 @@ import math
 from pathlib import Path
 import sys
 from typing import Any, Callable, Sequence
+import unicodedata
 
-from fontTools.unicodedata import script
 from words import Refusal as WordsRefusal, shown, timed
 
 MODEL = "mlx-community/whisper-large-v3-turbo"
 STEP = Decimal("0.001")
 MIN_COLLAPSED_WORDS = 4
 DOMINANT_SCRIPT_SHARE = 0.5
-NEUTRAL_SCRIPTS = frozenset({"Zyyy", "Zinh", "Zzzz"})
+SCRIPT_GROUPS = {
+    "CJK": "CJK",
+    "HANGUL": "CJK",
+    "HIRAGANA": "CJK",
+    "KATAKANA": "CJK",
+}
 OWNER = "video-policy-transcribe"
 
 
@@ -79,17 +84,27 @@ def onsets(result: dict[str, Any], collapsed: list[bool] | None = None) -> list[
     return words
 
 
+def letter_script(char: str) -> str | None:
+    """Estimate a letter's script from its Unicode name."""
+    if not unicodedata.category(char).startswith("L"):
+        return None
+    name = unicodedata.name(char, "").removeprefix("FULLWIDTH ").removeprefix("HALFWIDTH ")
+    prefix = name.partition(" ")[0]
+    return SCRIPT_GROUPS.get(prefix, prefix) or None
+
+
 def suspicious_spans(words: list[dict[str, str]], collapsed: list[bool]) -> list[dict[str, Any]]:
-    word_scripts = [[script(char) for char in word["text"] if char.isalpha()] for word in words]
-    counts = Counter(
-        code for codes in word_scripts for code in codes if code not in NEUTRAL_SCRIPTS
-    )
+    word_scripts = [
+        [script for char in word["text"] if (script := letter_script(char)) is not None]
+        for word in words
+    ]
+    counts = Counter(script for scripts in word_scripts for script in scripts)
     outside_script: list[bool] = []
     if counts:
         dominant, count = counts.most_common(1)[0]
         if count > sum(counts.values()) * DOMINANT_SCRIPT_SHARE:
             outside_script = [
-                bool(set(codes) - NEUTRAL_SCRIPTS - {dominant}) for codes in word_scripts
+                any(script != dominant for script in scripts) for scripts in word_scripts
             ]
 
     spans = []

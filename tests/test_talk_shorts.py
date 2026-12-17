@@ -36,6 +36,24 @@ def whisper_result(*items: tuple[str, float]) -> dict:
 
 
 class TranscribeTests(unittest.TestCase):
+    def test_letter_script_uses_unicode_names_and_ignores_nonletters(self):
+        samples = {
+            "é": "LATIN",
+            "Ａ": "LATIN",
+            "Ж": "CYRILLIC",
+            "ع": "ARABIC",
+            "漢": "CJK",
+            "あ": "CJK",
+            "カ": "CJK",
+            "한": "CJK",
+            "1": None,
+            "!": None,
+            "\u0301": None,
+        }
+        for char, expected in samples.items():
+            with self.subTest(char=char):
+                self.assertEqual(transcribe.letter_script(char), expected)
+
     def test_onsets_are_trimmed_millisecond_strings_that_always_advance(self):
         result = whisper_result((" Hello", 0.0004), (" world.", 0.5), (" again", 0.5), ("  ", 0.7))
         self.assertEqual(

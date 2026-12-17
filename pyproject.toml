@@ -5,10 +5,6 @@ description = "Vertical talk shorts with Camtasia, as an ACR plugin"
 requires-python = ">=3.11"
 dependencies = []
 
-[dependency-groups]
-# Match transcribe.py's Unicode script data pin for platform-independent tests.
-dev = ["fonttools==4.69.1"]
-
 [tool.pyright]
 include = ["skills/camtasia-feature-check/scripts", "skills/short-build/scripts", "skills/talk-shorts/scripts", "tests", "scripts"]
 extraPaths = ["skills/camtasia-feature-check/scripts", "skills/short-build/scripts", "skills/talk-shorts/scripts", "scripts"]
