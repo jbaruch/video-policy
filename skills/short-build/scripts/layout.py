@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Plan and finish one branded 1080x1920 short built from the brand template.
 
+Within the video-policy installation, talk-shorts resolves its sibling
+short-build/scripts/layout.py under the same skill parent and ACR prefix
+(empty in the source tree). CANVAS gives canvas dimensions and SPEAKER_BAND
+gives vertical canvas bounds in pixels. read_project(path) loads the sibling
+assets/template.json, and speaker_overlays(project) returns SpeakerOverlays
+with card_start/card_end in seconds and card_bottom/captions_top in pixels
+relative to the speaker band.
+
 Usage:
   layout.py plan PROJECT --spec SPEC --output PLACE_SPEC
   layout.py finish PROJECT --spec SPEC --output CANDIDATE

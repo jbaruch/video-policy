@@ -10,7 +10,7 @@ detects faces and upper bodies with vision.swift and writes DIR/people.json and
 DIR/grid.jpg (the take's middle frame at full size over a grid of tenths, for
 reading region edges in pixels). It proposes a band-shaped speaker crop from
 the upper-body cluster seen in the most frames (ties favour more detected faces,
-then larger bodies). The crop can widen inside the source or --within pane
+then larger bodies). The crop can resize inside the source or --within pane
 to clear short-build's name card and captions. Upper-body tops estimate the
 head top (including hats), and matched face bottoms estimate the chin. The
 card constraint uses samples during its template timing, and the caption
@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 from fractions import Fraction
+from itertools import chain
 import json
 import math
 from pathlib import Path
@@ -46,7 +47,7 @@ import subprocess
 import sys
 from typing import Any, Callable, Iterator, Sequence
 
-# ACR adds the same prefix to both co-shipped skill directories.
+# The sibling lookup and Python interface are declared in short-build/scripts/layout.py.
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SHORT_BUILD = SKILL_ROOT.with_name(SKILL_ROOT.name.removesuffix("talk-shorts") + "short-build")
 sys.path.insert(0, str(SHORT_BUILD / "scripts"))
@@ -187,9 +188,13 @@ def speaker_window(
     """Fit the sampled head and chin between overlays at the renderer's scale."""
     body_h = statistics.median(g["h"] for g in group)
     body_w = statistics.median(g["w"] for g in group)
-    left = min(g["x"] for g in group) - BODY_MARGIN * body_w
-    right = max(g["x"] + g["w"] for g in group) + BODY_MARGIN * body_w
-    preferred_y = min(g["y"] for g in group) - HEADROOM * body_h
+    highest_head = min(g["y"] for g in group)
+    body_bottom = max(g["y"] + g["h"] for g in group)
+    body_left = min(g["x"] for g in group)
+    body_right = max(g["x"] + g["w"] for g in group)
+    left = body_left - BODY_MARGIN * body_w
+    right = body_right + BODY_MARGIN * body_w
+    preferred_y = highest_head - HEADROOM * body_h
     band_w, band_h = BAND
     max_height = max(1, min(area[3], area[2] * band_h // band_w))
     first_height = min(
@@ -200,28 +205,36 @@ def speaker_window(
     best_box: list[int] = []
     shortfall: dict[str, float | None] = {}
 
-    for h in range(first_height, max_height + 1):
+    for h in chain(range(first_height, max_height + 1), range(first_height - 1, 0, -1)):
         w = min(area[2], (h * band_w + band_h - 1) // band_h)
         scale = max(band_w / w, band_h / h)
         # layout.cover centres the visible band within the integer source region.
         inset = (h - band_h / scale) / 2
-        last_y = area[1] + area[3] - h
+        first_y = area[1]
+        last_y = max(first_y, min(area[1] + area[3] - h, math.floor(highest_head - inset)))
+        first_x, last_x = area[0], area[0] + area[2] - w
+        if h < first_height:
+            first_y = max(first_y, math.ceil(body_bottom - h))
+            first_x = max(first_x, math.ceil(body_right - w))
+            last_x = min(last_x, math.floor(body_left))
+            if first_y > last_y or first_x > last_x or highest_head < first_y:
+                break
         top_limit = last_y if head is None else head - card_limit / scale - inset
         bottom_limit = area[1] if chin is None else chin - overlays.captions_top / scale - inset
-        low = max(area[1], math.ceil(bottom_limit))
+        low = max(first_y, math.ceil(bottom_limit))
         high = min(last_y, math.floor(top_limit))
         if low <= high:
             y = min(max(round(preferred_y), low), high)
         else:
             # Balance the two overlaps when the required positions cross.
-            y = min(max(round((top_limit + bottom_limit) / 2), area[1]), last_y)
+            y = min(max(round((top_limit + bottom_limit) / 2), first_y), last_y)
         card = None if head is None else max(0, card_limit - (head - y - inset) * scale)
         captions = (
             None if chin is None else max(0, (chin - y - inset) * scale - overlays.captions_top)
         )
         score = max(card or 0, captions or 0)
         if score < best_score:
-            x = min(max(round((left + right - w) / 2), area[0]), area[0] + area[2] - w)
+            x = min(max(round((left + right - w) / 2), first_x), last_x)
             best_box = [x, y, w, h]
             shortfall = {"nameCardPx": card, "captionsPx": captions}
             best_score = score
