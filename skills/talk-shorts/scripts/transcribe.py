@@ -2,14 +2,17 @@
 # /// script
 # requires-python = ">=3.11"
 # # Renew monthly with Dependabot's uv update: uv lock --script transcribe.py --upgrade
-# dependencies = ["mlx-whisper==0.4.3"]
+# dependencies = ["mlx-whisper==0.4.3", "fonttools==4.69.1"]
 # ///
 """Transcribe a whole talk recording into word onsets for its master project.
 
 Usage:
-  uv run --script transcribe.py RECORDING --output WORDS
+  uv run --script transcribe.py RECORDING --output WORDS [--window START END]
 
-Runs mlx-whisper (MODEL, word timestamps) on Apple silicon and writes WORDS as
+Runs mlx-whisper with word timestamps and previous-text conditioning disabled
+on Apple silicon. With --window, transcribes only the given interval in
+recording seconds, keeps recording-relative onsets and requires a new output
+path. Writes WORDS as
 an agentic-camtasia `captions.py set-transcription` spec, schema_version 1:
 {"schema_version": 1, "words": [{"text": str, "start": "seconds"}]}. Starts are
 millisecond decimal strings, strictly increasing: a word whose onset does not
@@ -17,8 +20,11 @@ advance past the previous word moves to one millisecond after it. Empty tokens
 are dropped. An existing WORDS file is kept and reported without transcribing
 again; delete it to transcribe anew.
 
-Stdout is one JSON object: schema_version 1, owner video-policy-transcribe, ok,
-output, words (count), reused and the last onset. Exit 0 on success, 1 on a
+Stdout is one JSON object with schema_version 1, owner video-policy-transcribe,
+ok, output, words (count), reused, lastStart and suspiciousSpans. Each span
+has start and end (seconds, with end estimated as in words.py), first and last
+(zero-based inclusive word indices), reason and text. On reuse, only script
+changes can be checked. Exit 0 on success, 1 on a
 refusal with a JSON error on stderr, 2 on usage errors. The first run downloads
 the model into the Hugging Face cache.
 """
@@ -26,14 +32,23 @@ the model into the Hugging Face cache.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
+from itertools import groupby
 import json
+import math
 from pathlib import Path
 import sys
 from typing import Any, Callable, Sequence
 
+from fontTools.unicodedata import script
+from words import Refusal as WordsRefusal, shown, timed
+
 MODEL = "mlx-community/whisper-large-v3-turbo"
 STEP = Decimal("0.001")
+MIN_COLLAPSED_WORDS = 4
+DOMINANT_SCRIPT_SHARE = 0.5
+NEUTRAL_SCRIPTS = frozenset({"Zyyy", "Zinh", "Zzzz"})
 OWNER = "video-policy-transcribe"
 
 
@@ -41,7 +56,7 @@ class Refusal(ValueError):
     """The input cannot be transcribed; the message says what to change."""
 
 
-def onsets(result: dict[str, Any]) -> list[dict[str, str]]:
+def onsets(result: dict[str, Any], collapsed: list[bool] | None = None) -> list[dict[str, str]]:
     """Whisper's segment words as strictly increasing millisecond onsets."""
     words: list[dict[str, str]] = []
     previous: Decimal | None = None
@@ -52,8 +67,11 @@ def onsets(result: dict[str, Any]) -> list[dict[str, str]]:
                 continue
             start = Decimal(str(word["start"])).quantize(STEP, ROUND_HALF_UP)
             start = max(start, Decimal(0))
-            if previous is not None and start <= previous:
+            did_collapse = previous is not None and start <= previous
+            if previous is not None and did_collapse:
                 start = previous + STEP
+            if collapsed is not None:
+                collapsed.append(did_collapse)
             words.append({"text": text, "start": str(start)})
             previous = start
     if not words:
@@ -61,17 +79,66 @@ def onsets(result: dict[str, Any]) -> list[dict[str, str]]:
     return words
 
 
-def whisper(recording: Path) -> dict[str, Any]:
+def suspicious_spans(words: list[dict[str, str]], collapsed: list[bool]) -> list[dict[str, Any]]:
+    word_scripts = [[script(char) for char in word["text"] if char.isalpha()] for word in words]
+    counts = Counter(
+        code for codes in word_scripts for code in codes if code not in NEUTRAL_SCRIPTS
+    )
+    outside_script: list[bool] = []
+    if counts:
+        dominant, count = counts.most_common(1)[0]
+        if count > sum(counts.values()) * DOMINANT_SCRIPT_SHARE:
+            outside_script = [
+                bool(set(codes) - NEUTRAL_SCRIPTS - {dominant}) for codes in word_scripts
+            ]
+
+    spans = []
+    entries = timed(words) if words else []
+    for reason, flags, minimum in (
+        ("collapsed_onsets", collapsed, MIN_COLLAPSED_WORDS),
+        ("outside_dominant_script", outside_script, 1),
+    ):
+        for flagged, group in groupby(enumerate(flags), key=lambda entry: entry[1]):
+            indices = [index for index, _ in group]
+            if flagged and len(indices) >= minimum:
+                first, last = indices[0], indices[-1]
+                spans.append(
+                    {
+                        "start": shown(entries[first][1]),
+                        "end": shown(entries[last][2]),
+                        "first": first,
+                        "last": last,
+                        "reason": reason,
+                        "text": " ".join(word["text"] for word in words[first : last + 1]),
+                    }
+                )
+    return sorted(spans, key=lambda span: span["first"])
+
+
+def whisper(recording: Path, window: tuple[float, float] | None = None) -> dict[str, Any]:
     # Imported here so tests and CI run without Apple silicon; uv installs it for the script.
     import mlx_whisper  # pyright: ignore[reportMissingImports]
 
-    return mlx_whisper.transcribe(str(recording), path_or_hf_repo=MODEL, word_timestamps=True)
+    return mlx_whisper.transcribe(
+        str(recording),
+        path_or_hf_repo=MODEL,
+        word_timestamps=True,
+        condition_on_previous_text=False,
+        clip_timestamps=list(window) if window is not None else "0",
+    )
 
 
 def run(
-    recording: Path, output: Path, recognize: Callable[[Path], dict[str, Any]] = whisper
+    recording: Path,
+    output: Path,
+    recognize: Callable[[Path], dict[str, Any]] | None = None,
+    *,
+    window: tuple[float, float] | None = None,
 ) -> dict[str, Any]:
+    collapsed: list[bool] = []
     if output.exists():
+        if window is not None:
+            raise Refusal(f"{output} exists; choose a new --output path for the window")
         try:
             words = json.loads(output.read_text(encoding="utf-8"))["words"]
         except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -80,13 +147,21 @@ def run(
     else:
         if not recording.is_file():
             raise Refusal(f"no recording at {recording}; pass the talk's video file")
-        words = onsets(recognize(recording))
+        result = whisper(recording, window) if recognize is None else recognize(recording)
+        words = onsets(result, collapsed)
+        reused = False
+    try:
+        spans = suspicious_spans(words, collapsed)
+    except (KeyError, TypeError, WordsRefusal) as exc:
+        raise Refusal(
+            f"cannot inspect the words in {output}; use a new output path: {exc}"
+        ) from exc
+    if not reused:
         partial = output.with_name(output.name + ".partial")
         partial.write_text(
             json.dumps({"schema_version": 1, "words": words}, indent=1) + "\n", encoding="utf-8"
         )
         partial.replace(output)
-        reused = False
     return {
         "schema_version": 1,
         "owner": OWNER,
@@ -95,6 +170,7 @@ def run(
         "words": len(words),
         "reused": reused,
         "lastStart": words[-1]["start"] if words else None,
+        "suspiciousSpans": spans,
     }
 
 
@@ -102,9 +178,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("recording", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--window", type=float, nargs=2, metavar=("START", "END"))
     args = parser.parse_args(argv)
+    window = None
+    if args.window is not None:
+        start, end = args.window
+        if not (0 <= start < end and math.isfinite(end)):
+            parser.error("--window requires finite seconds with 0 <= START < END")
+        window = (start, end)
     try:
-        print(json.dumps(run(args.recording, args.output)))
+        print(json.dumps(run(args.recording, args.output, window=window)))
     except (Refusal, OSError) as exc:
         print(json.dumps({"ok": False, "owner": OWNER, "error": str(exc)}), file=sys.stderr)
         return 1

@@ -34,8 +34,18 @@ immediately to Step 2.
 uv run --script "{skill_root}/scripts/transcribe.py" "<recording>" --output "<out>/words.json"
 ```
 
-Stdout reports `words` and `reused`. The first run downloads the speech model.
-An existing `words.json` is reused. Proceed immediately to Step 3.
+Stdout reports the word count in `words`, `reused`, and `suspiciousSpans`.
+Each span gives `start` and `end` in recording seconds, inclusive zero-based
+word indices `first` and `last`, a `reason`, and `text`. See
+`skills/talk-shorts/scripts/transcribe.py` for detection and timing details.
+The first run downloads the speech model. Reuse of an existing `words.json`
+checks scripts only. Use a fresh output path to get both checks.
+
+Before choosing takes or correcting captions, listen to each reported span
+in the recording. For a second transcript of that interval, rerun the command
+with `--window START END` in recording seconds and a fresh `--output` path.
+Use the verified speech when reading the transcript and deciding caption
+edits. Proceed immediately to Step 3.
 
 ## Step 3 — Read the transcript
 
