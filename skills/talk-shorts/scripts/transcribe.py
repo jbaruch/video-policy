@@ -42,7 +42,9 @@ import sys
 from typing import Any, Callable, Sequence
 import unicodedata
 
-from words import Refusal as WordsRefusal, shown, timed
+# Keep the distributed skill tree free of bytecode for the sibling import.
+sys.dont_write_bytecode = True
+from words import Refusal as WordsRefusal, shown, timed  # noqa: E402
 
 MODEL = "mlx-community/whisper-large-v3-turbo"
 STEP = Decimal("0.001")
@@ -52,7 +54,9 @@ SCRIPT_GROUPS = {
     "CJK": "CJK",
     "HANGUL": "CJK",
     "HIRAGANA": "CJK",
+    "IDEOGRAPHIC": "CJK",
     "KATAKANA": "CJK",
+    "KATAKANA-HIRAGANA": "CJK",
 }
 OWNER = "video-policy-transcribe"
 
