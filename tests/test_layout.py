@@ -86,6 +86,18 @@ class CoverTests(unittest.TestCase):
         band_centre = (layout.SLIDE_BAND[0] + layout.SLIDE_BAND[1]) / 2
         self.assertAlmostEqual(geometry["translation"][1], 960 - band_centre)
 
+    def test_speaker_overlay_geometry_and_timing_follow_the_template(self) -> None:
+        doc = template()
+        original = layout.speaker_overlays(doc)
+        self.assertEqual(original, (136, 275, 1, layout.seconds("4.5")))
+        clips = by_ident(doc)
+        card, captions = clips["vp-name-card"], clips["vp-captions"]
+        card["def"]["height"]["defaultValue"] += 20
+        card["start"] += TICKS
+        captions["parameters"]["translation1"] -= 30
+        changed = layout.speaker_overlays(doc)
+        self.assertEqual(changed, (146, 305, 2, layout.seconds("5.5")))
+
     def test_speaker_window_stays_inside_its_region_and_covers_the_band(self) -> None:
         region = [1400, 40, 520, 700]
         geometry = layout.cover(region, layout.SPEAKER_BAND, (1920, 1080))

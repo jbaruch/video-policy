@@ -104,8 +104,11 @@ python3 -B "{skill_root}/scripts/measure.py" faces "<recording>" --start <start>
 Look at `<out>/<id>/measure/grid.jpg`. Read the slide region `[x, y, w, h]`
 in recording pixels: the projected slide, or the slide pane of a composite
 recording. When the recording composites the speaker into a pane, rerun with
-`--within` set to that pane. Take `speaker` from stdout; `null` means nobody
-was found, so read a speaker window from the grid. Write both into
+`--within` set to that pane. Take `speaker` from stdout. The proposal accounts
+for the template's name card and captions. Check `overlayShortfall` for
+`nameCardPx` and `captionsPx`. Adjust the crop if either reports a positive
+shortfall in canvas pixels. Verify clearance visually if either is `null`.
+If `speaker` is `null`, read a speaker window from the grid. Write both into
 `<out>/<id>/regions.json` as `{"regions": {"slide": [...], "speaker": [...]}}`,
 then run:
 

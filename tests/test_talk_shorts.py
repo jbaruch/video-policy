@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import contextlib
+from fractions import Fraction
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -187,7 +190,7 @@ class ProposalTests(unittest.TestCase):
             {"faces": [], "bodies": [body(0.12, 0.22)]},
             {"faces": [], "bodies": [body(0.14, 0.21)]},
         ]
-        result = measure.propose(rows, SIZE)
+        result = measure.propose(rows, SIZE, sample_step=Fraction(1))
         x, y, w, h = result["speaker"]
         self.assertEqual(result["bodyFrames"], 3)
         self.assertLess(x + w, 0.89 * SIZE[0])
@@ -198,20 +201,20 @@ class ProposalTests(unittest.TestCase):
     def test_a_tie_goes_to_the_cluster_holding_faces(self):
         face = {"x": 0.92, "y": 0.38, "w": 0.03, "h": 0.05, "confidence": 0.9}
         rows = [{"faces": [face], "bodies": [body(0.10, 0.22), body(0.89, 0.36)]}]
-        x, _, w, _ = measure.propose(rows, SIZE)["speaker"]
+        x, _, w, _ = measure.propose(rows, SIZE, sample_step=Fraction(1))["speaker"]
         self.assertGreater(x + w, 0.89 * SIZE[0])
 
     def test_distant_detections_below_the_speaker_form_their_own_cluster(self):
         rows = [{"faces": [], "bodies": [body(0.10, 0.22)]} for _ in range(4)]
         rows[0]["bodies"].append(body(0.10, 0.57, w=0.15, h=0.2))
-        result = measure.propose(rows, SIZE)
+        result = measure.propose(rows, SIZE, sample_step=Fraction(1))
         self.assertEqual(result["bodyFrames"], 4)
         self.assertEqual(result["others"][0]["frames"], 1)
 
     def test_the_window_stays_inside_the_pane(self):
         rows = [{"faces": [], "bodies": [body(x, 0.22)]} for x in (0.02, 0.15, 0.27)]
         pane = [30, 150, 570, 705]
-        x, y, w, h = measure.propose(rows, SIZE, pane)["speaker"]
+        x, y, w, h = measure.propose(rows, SIZE, pane, sample_step=Fraction(1))["speaker"]
         self.assertGreaterEqual(x, 30)
         self.assertLessEqual(x + w, 600)
         self.assertGreaterEqual(y, 150)
@@ -221,7 +224,7 @@ class ProposalTests(unittest.TestCase):
         pictured = body(0.89, 0.36)
         rows = [{"faces": [], "bodies": [pictured, body(0.10, 0.22)]} for _ in range(3)]
         rows[2]["bodies"] = [pictured]
-        result = measure.propose(rows, SIZE, [30, 150, 570, 705])
+        result = measure.propose(rows, SIZE, [30, 150, 570, 705], sample_step=Fraction(1))
         self.assertEqual(result["bodyFrames"], 2)
         self.assertEqual(result["others"], [])
         x, _, w, _ = result["speaker"]
@@ -229,7 +232,7 @@ class ProposalTests(unittest.TestCase):
 
     def test_nobody_found_proposes_nothing(self):
         rows = [{"faces": [], "bodies": [body(0.1, 0.2, confidence=0.2)]}]
-        self.assertIsNone(measure.propose(rows, SIZE)["speaker"])
+        self.assertIsNone(measure.propose(rows, SIZE, sample_step=Fraction(1))["speaker"])
 
 
 class FakeTools:
@@ -283,6 +286,103 @@ class MeasureCommandTests(unittest.TestCase):
         self.assertIsNotNone(result["speaker"])
         self.assertEqual(json.loads((self.dir / "m/people.json").read_text()), rows)
         self.assertTrue((self.dir / "m/grid.jpg").is_file())
+
+    def measure_overlays(self, head: int) -> dict:
+        size = (3840, 2160)
+        rows = [{"file": f"{i + 1:04}.jpg", "faces": [], "bodies": []} for i in range(40)]
+        for i, top, chin in [(2, head, head + 190), (4, head + 12, head + 200), (12, 580, 842)]:
+            rows[i]["bodies"] = [body(0.4, top / size[1], h=875 / size[1])]
+            rows[i]["faces"] = [body(0.42, (chin - 100) / size[1], w=0.03, h=100 / size[1])]
+        tools = FakeTools(rows, {"streams": [{"width": size[0], "height": size[1]}]})
+        code, out, err = quiet(
+            measure.main,
+            [
+                "faces",
+                str(self.recording),
+                "--start",
+                "10",
+                "--end",
+                "30",
+                "--work",
+                str(self.dir / "m"),
+            ],
+            run=tools,
+        )
+        self.assertEqual(code, 0, err)
+        return json.loads(out)
+
+    def test_faces_widens_to_clear_card_and_captions(self):
+        result = self.measure_overlays(600)
+        _, y, w, h = result["speaker"]
+        # The old 1.6-body-height window mapped the in-card head top to 97 px.
+        self.assertGreater(w, 1699)
+        self.assertAlmostEqual(w / h, 1080 / 890, places=2)
+        self.assertLessEqual(y + h, 2160)
+        self.assertGreaterEqual((600 - y) * 890 / h, 140)
+        self.assertLessEqual((842 - y) * 890 / h, 275)
+        self.assertEqual(result["overlayShortfall"], {"nameCardPx": 0, "captionsPx": 0})
+        # A taller head position after the card ends does not need card clearance.
+        self.assertLess((580 - y) * 890 / h, 140)
+
+    def test_later_head_stays_visible_after_the_card_disappears(self):
+        size = (3840, 2160)
+        rows = [
+            {
+                "bodies": [body(0.4, top / 2160, h=875 / 2160)],
+                "faces": [body(0.42, (chin - 100) / 2160, w=0.03, h=100 / 2160)],
+            }
+            for top, chin in [(600, 822), (245, 385)]
+        ]
+        rows = [{}, rows[0], *([{}] * 6), rows[1]]
+        result = measure.propose(rows, size, sample_step=Fraction(1))
+        _, y, _, h = result["speaker"]
+        self.assertLessEqual(y, 245)
+        self.assertGreaterEqual((600 - y) * 890 / h, 140)
+        self.assertLessEqual((822 - y) * 890 / h, 275)
+        self.assertEqual(result["overlayShortfall"], {"nameCardPx": 0, "captionsPx": 0})
+
+    def test_smaller_crop_clears_overlays_and_contains_the_body(self):
+        rows = [
+            {
+                "bodies": [body(0.4, 175 / 2160, h=875 / 2160)],
+                "faces": [body(0.42, 215 / 2160, w=0.03, h=100 / 2160)],
+            }
+        ]
+        result = measure.propose([{}, *rows], (3840, 2160), sample_step=Fraction(1))
+        x, y, w, h = result["speaker"]
+        self.assertLess(h, 1400)
+        self.assertGreaterEqual(y, 0)
+        self.assertLessEqual(x, 0.4 * 3840)
+        self.assertGreaterEqual(x + w, 0.48 * 3840)
+        self.assertGreaterEqual(y + h, 1050)
+        self.assertGreaterEqual((175 - y) * 890 / h, 140)
+        self.assertLessEqual((315 - y) * 890 / h, 275)
+        self.assertEqual(result["overlayShortfall"], {"nameCardPx": 0, "captionsPx": 0})
+
+    def test_measure_reads_overlays_from_its_acr_sibling(self):
+        prefix = "acr__jbaruch__video-policy__"
+        for skill in ("talk-shorts", "short-build"):
+            shutil.copytree(ROOT / "skills" / skill, self.dir / (prefix + skill))
+        script = self.dir / (prefix + "talk-shorts") / "scripts/measure.py"
+        probe = (
+            "import runpy, sys; m = runpy.run_path(sys.argv[1]); layout = m['layout']; "
+            "print(layout.__file__); "
+            "print(layout.speaker_overlays(layout.read_project(m['TEMPLATE'])).captions_top)"
+        )
+        output = subprocess.check_output(
+            [sys.executable, "-I", "-B", "-c", probe, str(script)], cwd=self.dir, text=True
+        ).splitlines()
+        self.assertEqual(
+            Path(output[0]), self.dir.resolve() / (prefix + "short-build") / "scripts/layout.py"
+        )
+        self.assertEqual(float(output[1]), 275)
+
+    def test_faces_reports_the_card_shortfall_when_the_source_edge_prevents_clearance(self):
+        result = self.measure_overlays(0)
+        _, y, _, h = result["speaker"]
+        self.assertGreaterEqual(y, 0)
+        self.assertLessEqual(y + h, 2160)
+        self.assertAlmostEqual(result["overlayShortfall"]["nameCardPx"], 140 + y * 890 / h)
 
     def test_faces_refuses_a_pane_outside_the_frame(self):
         args = [

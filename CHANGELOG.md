@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.3 — 2026-12-17
+
+### Fixed
+
+- `measure.py faces` no longer proposes a speaker window that puts the name
+  card over the speaker's head. Headroom was a fixed share of the body height
+  and ignored where the card and captions sit. The window is now sized from
+  the template's overlay bounds and card timing: the head clears the card's
+  lower edge while the card is shown, and the chin stays above the caption
+  block. When no window inside the frame fits, the new `overlayShortfall`
+  field reports the overlap in canvas pixels (#16).
+
 ## 0.4.2 — 2026-12-11
 
 ### Fixed
