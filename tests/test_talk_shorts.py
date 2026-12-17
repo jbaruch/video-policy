@@ -4,12 +4,14 @@ import contextlib
 from fractions import Fraction
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/talk-shorts/scripts"))
@@ -35,6 +37,53 @@ def whisper_result(*items: tuple[str, float]) -> dict:
 
 
 class TranscribeTests(unittest.TestCase):
+    def test_script_entry_leaves_no_bytecode_in_the_skill_scripts_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts = Path(tmp, "skills/talk-shorts/scripts")
+            scripts.mkdir(parents=True)
+            for name in ("transcribe.py", "words.py"):
+                shutil.copyfile(ROOT / "skills/talk-shorts/scripts" / name, scripts / name)
+            output = Path(tmp, "words.json")
+            output.write_text(json.dumps({"words": [{"text": "Hello", "start": "1.0"}]}))
+            env = os.environ.copy()
+            env.pop("PYTHONDONTWRITEBYTECODE", None)
+            env.pop("PYTHONPYCACHEPREFIX", None)
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(scripts / "transcribe.py"),
+                    "talk.mp4",
+                    "--output",
+                    str(output),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertTrue(json.loads(result.stdout)["reused"])
+            self.assertFalse((scripts / "__pycache__").exists())
+
+    def test_letter_script_uses_unicode_names_and_ignores_nonletters(self):
+        samples = {
+            "é": "LATIN",
+            "Ａ": "LATIN",
+            "Ж": "CYRILLIC",
+            "ع": "ARABIC",
+            "漢": "CJK",
+            "あ": "CJK",
+            "カ": "CJK",
+            "ｰ": "CJK",
+            "한": "CJK",
+            "﨑": "CJK",
+            "1": None,
+            "!": None,
+            "\u0301": None,
+        }
+        for char, expected in samples.items():
+            with self.subTest(char=char):
+                self.assertEqual(transcribe.letter_script(char), expected)
+
     def test_onsets_are_trimmed_millisecond_strings_that_always_advance(self):
         result = whisper_result((" Hello", 0.0004), (" world.", 0.5), (" again", 0.5), ("  ", 0.7))
         self.assertEqual(
@@ -68,6 +117,121 @@ class TranscribeTests(unittest.TestCase):
         self.assertEqual(saved["schema_version"], 1)
         self.assertEqual(saved["words"][0], {"text": "One", "start": "1.250"})
         self.assertEqual(second["lastStart"], "2.000")
+        self.assertEqual(first["suspiciousSpans"], [])
+        self.assertEqual(second["suspiciousSpans"], [])
+
+    def test_only_actual_runs_of_at_least_four_collapsed_onsets_are_reported(self):
+        result = whisper_result(
+            ("One", 1),
+            ("two", 1),
+            ("three", 1),
+            ("four", 1),
+            ("Five", 2),
+            ("six", 2),
+            ("seven", 2),
+            ("eight", 2),
+            ("nine", 2),
+            ("Ten", 3),
+            ("eleven", 3.001),
+            ("twelve", 3.002),
+            ("thirteen", 3.003),
+            ("fourteen", 3.004),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+            recording.touch()
+            report = transcribe.run(recording, output, lambda _: result)
+            reused = transcribe.run(recording, output)
+        self.assertEqual(
+            report["suspiciousSpans"],
+            [
+                {
+                    "start": 2.001,
+                    "end": 3.0,
+                    "first": 5,
+                    "last": 8,
+                    "reason": "collapsed_onsets",
+                    "text": "six seven eight nine",
+                }
+            ],
+        )
+        self.assertEqual(reused["suspiciousSpans"], [])
+
+    def test_stdout_reports_words_with_letters_outside_the_majority_script(self):
+        recognize = Mock(
+            return_value=whisper_result(
+                ("Café", 1),
+                ("conversation", 2),
+                ("2026!", 3),
+                ("sтop", 4),
+                ("漢", 5),
+                ("العَرَبِيَّة", 6),
+                ("today", 7),
+            )
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+            recording.touch()
+            argv = [str(recording), "--output", str(output)]
+            with patch.dict(sys.modules, {"mlx_whisper": Mock(transcribe=recognize)}):
+                code, stdout, stderr = quiet(transcribe.main, argv)
+            reused_code, reused_stdout, _ = quiet(transcribe.main, argv)
+        self.assertEqual((code, reused_code, stderr), (0, 0, ""))
+        expected = [
+            {
+                "start": 4.0,
+                "end": 7.0,
+                "first": 3,
+                "last": 5,
+                "reason": "outside_dominant_script",
+                "text": "sтop 漢 العَرَبِيَّة",
+            }
+        ]
+        self.assertEqual(json.loads(stdout)["suspiciousSpans"], expected)
+        self.assertEqual(json.loads(reused_stdout)["suspiciousSpans"], expected)
+
+    def test_japanese_iteration_and_prolonged_sound_marks_leave_no_spans(self):
+        result = whisper_result(("日本語", 1), ("スーパー", 2), ("時々", 3))
+        with tempfile.TemporaryDirectory() as tmp:
+            recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+            recording.touch()
+            report = transcribe.run(recording, output, lambda _: result)
+        self.assertEqual(report["suspiciousSpans"], [])
+
+    def test_tie_and_three_way_plurality_leave_no_script_spans(self):
+        cases = {
+            "tie": ("cat", "кот"),
+            "plurality": ("cats", "кот", "猫又"),
+        }
+        for case, tokens in cases.items():
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+                recording.touch()
+                result = whisper_result(*[(token, i) for i, token in enumerate(tokens, 1)])
+                report = transcribe.run(recording, output, lambda _: result)
+                self.assertEqual(report["suspiciousSpans"], [])
+
+    def test_full_and_window_transcription_disable_previous_text_conditioning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            recording = Path(tmp, "talk.mp4")
+            recording.touch()
+            for flags, timestamps in (([], "0"), (["--window", "2", "4.5"], [2.0, 4.5])):
+                with self.subTest(flags=flags):
+                    backend = Mock(return_value=whisper_result(("Hello", 2.1)))
+                    output = Path(tmp, "window.json" if flags else "words.json")
+                    with patch.dict(sys.modules, {"mlx_whisper": Mock(transcribe=backend)}):
+                        code, stdout, stderr = quiet(
+                            transcribe.main, [str(recording), "--output", str(output), *flags]
+                        )
+                    self.assertEqual((code, stderr), (0, ""))
+                    self.assertEqual(json.loads(stdout)["lastStart"], "2.100")
+                    backend.assert_called_once_with(
+                        str(recording),
+                        path_or_hf_repo=transcribe.MODEL,
+                        word_timestamps=True,
+                        condition_on_previous_text=False,
+                        clip_timestamps=timestamps,
+                    )
 
     def test_a_missing_recording_refuses_with_an_exit_code(self):
         with tempfile.TemporaryDirectory() as tmp:
