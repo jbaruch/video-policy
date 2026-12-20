@@ -38,14 +38,30 @@ one short.
 
 ## Hook, Title, Rationale, ID
 
-- `hook`: two lines of on-screen text, about six words or fewer each,
-  uppercase. The second line is the punch and renders in the accent color.
-  Write a thought with an edge, not a topic ("AUDITORS DON'T REQUIRE / HUMAN
-  CODE REVIEW.", not "COMPLIANCE AND REVIEWS"). No clickbait: the take must
-  deliver what the hook promises.
-- `title`: the hook as a sentence, for the upload title.
+- `hook`: one thought wrapped over two lines of on-screen text, about six
+  words or fewer each, uppercase. Start from the words spoken in the take and
+  keep the speaker's phrasing where it fits. Break the line where the phrase
+  breaks; the second line renders in the accent color but is not a separate
+  punch. Write a thought with an edge, not a topic ("AUDITORS DON'T REQUIRE /
+  HUMAN CODE REVIEW", not "COMPLIANCE AND REVIEWS"). No setup sentence
+  followed by a punch sentence ("TWO DIFFERENT MODELS / MISS THE SAME BUGS",
+  not "TWO AI REVIEWERS. / THEY MISS THE SAME BUGS."), no "X, not Y"
+  contrast, and no clickbait: the take must deliver what the hook promises.
+- `title`: the upload title, written on its own rather than derived from the
+  hook. A plain sentence saying what the viewer gets, in the speaker's words
+  where possible.
 - `rationale`: one sentence on why the take stands alone and lands.
 - `id`: `NN-slug`, numbered in the order you rank them.
+
+## Review the Set
+
+Before building, read every hook and title as one list. Rewrite any that
+share a shape, such as the same opening, contrast or rhythm, and any line that
+reads as written rather than spoken. When the installed `blog-writer` skill
+supports scoped non-blog review, also run its scoped, review-only
+humanization pass on the list, with each take's transcript excerpt as the
+voice evidence, and apply the warranted edits. If it is unavailable or fails,
+finish the read yourself and say the scan was skipped.
 
 ## Caption Corrections
 
