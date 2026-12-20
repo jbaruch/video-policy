@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.4.4 — 2026-12-17
+
+### Fixed
+
+- `transcribe.py` no longer silently writes hallucinated words into the master
+  transcription. It transcribes with `condition_on_previous_text=False`, which
+  recovered the correct words in both observed failures. It also reports
+  `suspiciousSpans` on stdout, with times, word indices and a reason: runs of
+  four or more words whose onsets collapsed, and words outside the
+  transcript's main script. `--window START END` re-transcribes one span. The
+  talk-shorts skill checks flagged spans before choosing takes or fixing
+  captions (#15).
+
+## 0.4.3 — 2026-12-17
+
+### Fixed
+
+- `measure.py faces` no longer proposes a speaker window that puts the name
+  card over the speaker's head. Headroom was a fixed share of the body height
+  and ignored where the card and captions sit. The window is now sized from
+  the template's overlay bounds and card timing: the head clears the card's
+  lower edge while the card is shown, and the chin stays above the caption
+  block. When no window inside the frame fits, the new `overlayShortfall`
+  field reports the overlap in canvas pixels (#16).
+
 ## 0.4.2 — 2026-12-11
 
 ### Fixed

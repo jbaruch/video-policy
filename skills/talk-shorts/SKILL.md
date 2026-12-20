@@ -34,8 +34,18 @@ immediately to Step 2.
 uv run --script "{skill_root}/scripts/transcribe.py" "<recording>" --output "<out>/words.json"
 ```
 
-Stdout reports `words` and `reused`. The first run downloads the speech model.
-An existing `words.json` is reused. Proceed immediately to Step 3.
+Stdout reports the word count in `words`, `reused`, and `suspiciousSpans`.
+Each span gives `start` and `end` in recording seconds, inclusive zero-based
+word indices `first` and `last`, a `reason`, and `text`. See
+`skills/talk-shorts/scripts/transcribe.py` for detection and timing details.
+The first run downloads the speech model. Reuse of an existing `words.json`
+checks scripts only. Use a fresh output path to get both checks.
+
+Before choosing takes or correcting captions, listen to each reported span
+in the recording. For a second transcript of that interval, rerun the command
+with `--window START END` in recording seconds and a fresh `--output` path.
+Use the verified speech when reading the transcript and deciding caption
+edits. Proceed immediately to Step 3.
 
 ## Step 3 — Read the transcript
 
@@ -104,8 +114,11 @@ python3 -B "{skill_root}/scripts/measure.py" faces "<recording>" --start <start>
 Look at `<out>/<id>/measure/grid.jpg`. Read the slide region `[x, y, w, h]`
 in recording pixels: the projected slide, or the slide pane of a composite
 recording. When the recording composites the speaker into a pane, rerun with
-`--within` set to that pane. Take `speaker` from stdout; `null` means nobody
-was found, so read a speaker window from the grid. Write both into
+`--within` set to that pane. Take `speaker` from stdout. The proposal accounts
+for the template's name card and captions. Check `overlayShortfall` for
+`nameCardPx` and `captionsPx`. Adjust the crop if either reports a positive
+shortfall in canvas pixels. Verify clearance visually if either is `null`.
+If `speaker` is `null`, read a speaker window from the grid. Write both into
 `<out>/<id>/regions.json` as `{"regions": {"slide": [...], "speaker": [...]}}`,
 then run:
 

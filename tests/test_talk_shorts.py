@@ -1,12 +1,17 @@
 from __future__ import annotations
 
 import contextlib
+from fractions import Fraction
 import io
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/talk-shorts/scripts"))
@@ -32,6 +37,53 @@ def whisper_result(*items: tuple[str, float]) -> dict:
 
 
 class TranscribeTests(unittest.TestCase):
+    def test_script_entry_leaves_no_bytecode_in_the_skill_scripts_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts = Path(tmp, "skills/talk-shorts/scripts")
+            scripts.mkdir(parents=True)
+            for name in ("transcribe.py", "words.py"):
+                shutil.copyfile(ROOT / "skills/talk-shorts/scripts" / name, scripts / name)
+            output = Path(tmp, "words.json")
+            output.write_text(json.dumps({"words": [{"text": "Hello", "start": "1.0"}]}))
+            env = os.environ.copy()
+            env.pop("PYTHONDONTWRITEBYTECODE", None)
+            env.pop("PYTHONPYCACHEPREFIX", None)
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(scripts / "transcribe.py"),
+                    "talk.mp4",
+                    "--output",
+                    str(output),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertTrue(json.loads(result.stdout)["reused"])
+            self.assertFalse((scripts / "__pycache__").exists())
+
+    def test_letter_script_uses_unicode_names_and_ignores_nonletters(self):
+        samples = {
+            "é": "LATIN",
+            "Ａ": "LATIN",
+            "Ж": "CYRILLIC",
+            "ع": "ARABIC",
+            "漢": "CJK",
+            "あ": "CJK",
+            "カ": "CJK",
+            "ｰ": "CJK",
+            "한": "CJK",
+            "﨑": "CJK",
+            "1": None,
+            "!": None,
+            "\u0301": None,
+        }
+        for char, expected in samples.items():
+            with self.subTest(char=char):
+                self.assertEqual(transcribe.letter_script(char), expected)
+
     def test_onsets_are_trimmed_millisecond_strings_that_always_advance(self):
         result = whisper_result((" Hello", 0.0004), (" world.", 0.5), (" again", 0.5), ("  ", 0.7))
         self.assertEqual(
@@ -65,6 +117,121 @@ class TranscribeTests(unittest.TestCase):
         self.assertEqual(saved["schema_version"], 1)
         self.assertEqual(saved["words"][0], {"text": "One", "start": "1.250"})
         self.assertEqual(second["lastStart"], "2.000")
+        self.assertEqual(first["suspiciousSpans"], [])
+        self.assertEqual(second["suspiciousSpans"], [])
+
+    def test_only_actual_runs_of_at_least_four_collapsed_onsets_are_reported(self):
+        result = whisper_result(
+            ("One", 1),
+            ("two", 1),
+            ("three", 1),
+            ("four", 1),
+            ("Five", 2),
+            ("six", 2),
+            ("seven", 2),
+            ("eight", 2),
+            ("nine", 2),
+            ("Ten", 3),
+            ("eleven", 3.001),
+            ("twelve", 3.002),
+            ("thirteen", 3.003),
+            ("fourteen", 3.004),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+            recording.touch()
+            report = transcribe.run(recording, output, lambda _: result)
+            reused = transcribe.run(recording, output)
+        self.assertEqual(
+            report["suspiciousSpans"],
+            [
+                {
+                    "start": 2.001,
+                    "end": 3.0,
+                    "first": 5,
+                    "last": 8,
+                    "reason": "collapsed_onsets",
+                    "text": "six seven eight nine",
+                }
+            ],
+        )
+        self.assertEqual(reused["suspiciousSpans"], [])
+
+    def test_stdout_reports_words_with_letters_outside_the_majority_script(self):
+        recognize = Mock(
+            return_value=whisper_result(
+                ("Café", 1),
+                ("conversation", 2),
+                ("2026!", 3),
+                ("sтop", 4),
+                ("漢", 5),
+                ("العَرَبِيَّة", 6),
+                ("today", 7),
+            )
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+            recording.touch()
+            argv = [str(recording), "--output", str(output)]
+            with patch.dict(sys.modules, {"mlx_whisper": Mock(transcribe=recognize)}):
+                code, stdout, stderr = quiet(transcribe.main, argv)
+            reused_code, reused_stdout, _ = quiet(transcribe.main, argv)
+        self.assertEqual((code, reused_code, stderr), (0, 0, ""))
+        expected = [
+            {
+                "start": 4.0,
+                "end": 7.0,
+                "first": 3,
+                "last": 5,
+                "reason": "outside_dominant_script",
+                "text": "sтop 漢 العَرَبِيَّة",
+            }
+        ]
+        self.assertEqual(json.loads(stdout)["suspiciousSpans"], expected)
+        self.assertEqual(json.loads(reused_stdout)["suspiciousSpans"], expected)
+
+    def test_japanese_iteration_and_prolonged_sound_marks_leave_no_spans(self):
+        result = whisper_result(("日本語", 1), ("スーパー", 2), ("時々", 3))
+        with tempfile.TemporaryDirectory() as tmp:
+            recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+            recording.touch()
+            report = transcribe.run(recording, output, lambda _: result)
+        self.assertEqual(report["suspiciousSpans"], [])
+
+    def test_tie_and_three_way_plurality_leave_no_script_spans(self):
+        cases = {
+            "tie": ("cat", "кот"),
+            "plurality": ("cats", "кот", "猫又"),
+        }
+        for case, tokens in cases.items():
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                recording, output = Path(tmp, "talk.mp4"), Path(tmp, "words.json")
+                recording.touch()
+                result = whisper_result(*[(token, i) for i, token in enumerate(tokens, 1)])
+                report = transcribe.run(recording, output, lambda _: result)
+                self.assertEqual(report["suspiciousSpans"], [])
+
+    def test_full_and_window_transcription_disable_previous_text_conditioning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            recording = Path(tmp, "talk.mp4")
+            recording.touch()
+            for flags, timestamps in (([], "0"), (["--window", "2", "4.5"], [2.0, 4.5])):
+                with self.subTest(flags=flags):
+                    backend = Mock(return_value=whisper_result(("Hello", 2.1)))
+                    output = Path(tmp, "window.json" if flags else "words.json")
+                    with patch.dict(sys.modules, {"mlx_whisper": Mock(transcribe=backend)}):
+                        code, stdout, stderr = quiet(
+                            transcribe.main, [str(recording), "--output", str(output), *flags]
+                        )
+                    self.assertEqual((code, stderr), (0, ""))
+                    self.assertEqual(json.loads(stdout)["lastStart"], "2.100")
+                    backend.assert_called_once_with(
+                        str(recording),
+                        path_or_hf_repo=transcribe.MODEL,
+                        word_timestamps=True,
+                        condition_on_previous_text=False,
+                        clip_timestamps=timestamps,
+                    )
 
     def test_a_missing_recording_refuses_with_an_exit_code(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -187,7 +354,7 @@ class ProposalTests(unittest.TestCase):
             {"faces": [], "bodies": [body(0.12, 0.22)]},
             {"faces": [], "bodies": [body(0.14, 0.21)]},
         ]
-        result = measure.propose(rows, SIZE)
+        result = measure.propose(rows, SIZE, sample_step=Fraction(1))
         x, y, w, h = result["speaker"]
         self.assertEqual(result["bodyFrames"], 3)
         self.assertLess(x + w, 0.89 * SIZE[0])
@@ -198,20 +365,20 @@ class ProposalTests(unittest.TestCase):
     def test_a_tie_goes_to_the_cluster_holding_faces(self):
         face = {"x": 0.92, "y": 0.38, "w": 0.03, "h": 0.05, "confidence": 0.9}
         rows = [{"faces": [face], "bodies": [body(0.10, 0.22), body(0.89, 0.36)]}]
-        x, _, w, _ = measure.propose(rows, SIZE)["speaker"]
+        x, _, w, _ = measure.propose(rows, SIZE, sample_step=Fraction(1))["speaker"]
         self.assertGreater(x + w, 0.89 * SIZE[0])
 
     def test_distant_detections_below_the_speaker_form_their_own_cluster(self):
         rows = [{"faces": [], "bodies": [body(0.10, 0.22)]} for _ in range(4)]
         rows[0]["bodies"].append(body(0.10, 0.57, w=0.15, h=0.2))
-        result = measure.propose(rows, SIZE)
+        result = measure.propose(rows, SIZE, sample_step=Fraction(1))
         self.assertEqual(result["bodyFrames"], 4)
         self.assertEqual(result["others"][0]["frames"], 1)
 
     def test_the_window_stays_inside_the_pane(self):
         rows = [{"faces": [], "bodies": [body(x, 0.22)]} for x in (0.02, 0.15, 0.27)]
         pane = [30, 150, 570, 705]
-        x, y, w, h = measure.propose(rows, SIZE, pane)["speaker"]
+        x, y, w, h = measure.propose(rows, SIZE, pane, sample_step=Fraction(1))["speaker"]
         self.assertGreaterEqual(x, 30)
         self.assertLessEqual(x + w, 600)
         self.assertGreaterEqual(y, 150)
@@ -221,7 +388,7 @@ class ProposalTests(unittest.TestCase):
         pictured = body(0.89, 0.36)
         rows = [{"faces": [], "bodies": [pictured, body(0.10, 0.22)]} for _ in range(3)]
         rows[2]["bodies"] = [pictured]
-        result = measure.propose(rows, SIZE, [30, 150, 570, 705])
+        result = measure.propose(rows, SIZE, [30, 150, 570, 705], sample_step=Fraction(1))
         self.assertEqual(result["bodyFrames"], 2)
         self.assertEqual(result["others"], [])
         x, _, w, _ = result["speaker"]
@@ -229,7 +396,7 @@ class ProposalTests(unittest.TestCase):
 
     def test_nobody_found_proposes_nothing(self):
         rows = [{"faces": [], "bodies": [body(0.1, 0.2, confidence=0.2)]}]
-        self.assertIsNone(measure.propose(rows, SIZE)["speaker"])
+        self.assertIsNone(measure.propose(rows, SIZE, sample_step=Fraction(1))["speaker"])
 
 
 class FakeTools:
@@ -283,6 +450,103 @@ class MeasureCommandTests(unittest.TestCase):
         self.assertIsNotNone(result["speaker"])
         self.assertEqual(json.loads((self.dir / "m/people.json").read_text()), rows)
         self.assertTrue((self.dir / "m/grid.jpg").is_file())
+
+    def measure_overlays(self, head: int) -> dict:
+        size = (3840, 2160)
+        rows = [{"file": f"{i + 1:04}.jpg", "faces": [], "bodies": []} for i in range(40)]
+        for i, top, chin in [(2, head, head + 190), (4, head + 12, head + 200), (12, 580, 842)]:
+            rows[i]["bodies"] = [body(0.4, top / size[1], h=875 / size[1])]
+            rows[i]["faces"] = [body(0.42, (chin - 100) / size[1], w=0.03, h=100 / size[1])]
+        tools = FakeTools(rows, {"streams": [{"width": size[0], "height": size[1]}]})
+        code, out, err = quiet(
+            measure.main,
+            [
+                "faces",
+                str(self.recording),
+                "--start",
+                "10",
+                "--end",
+                "30",
+                "--work",
+                str(self.dir / "m"),
+            ],
+            run=tools,
+        )
+        self.assertEqual(code, 0, err)
+        return json.loads(out)
+
+    def test_faces_widens_to_clear_card_and_captions(self):
+        result = self.measure_overlays(600)
+        _, y, w, h = result["speaker"]
+        # The old 1.6-body-height window mapped the in-card head top to 97 px.
+        self.assertGreater(w, 1699)
+        self.assertAlmostEqual(w / h, 1080 / 890, places=2)
+        self.assertLessEqual(y + h, 2160)
+        self.assertGreaterEqual((600 - y) * 890 / h, 140)
+        self.assertLessEqual((842 - y) * 890 / h, 275)
+        self.assertEqual(result["overlayShortfall"], {"nameCardPx": 0, "captionsPx": 0})
+        # A taller head position after the card ends does not need card clearance.
+        self.assertLess((580 - y) * 890 / h, 140)
+
+    def test_later_head_stays_visible_after_the_card_disappears(self):
+        size = (3840, 2160)
+        rows = [
+            {
+                "bodies": [body(0.4, top / 2160, h=875 / 2160)],
+                "faces": [body(0.42, (chin - 100) / 2160, w=0.03, h=100 / 2160)],
+            }
+            for top, chin in [(600, 822), (245, 385)]
+        ]
+        rows = [{}, rows[0], *([{}] * 6), rows[1]]
+        result = measure.propose(rows, size, sample_step=Fraction(1))
+        _, y, _, h = result["speaker"]
+        self.assertLessEqual(y, 245)
+        self.assertGreaterEqual((600 - y) * 890 / h, 140)
+        self.assertLessEqual((822 - y) * 890 / h, 275)
+        self.assertEqual(result["overlayShortfall"], {"nameCardPx": 0, "captionsPx": 0})
+
+    def test_smaller_crop_clears_overlays_and_contains_the_body(self):
+        rows = [
+            {
+                "bodies": [body(0.4, 175 / 2160, h=875 / 2160)],
+                "faces": [body(0.42, 215 / 2160, w=0.03, h=100 / 2160)],
+            }
+        ]
+        result = measure.propose([{}, *rows], (3840, 2160), sample_step=Fraction(1))
+        x, y, w, h = result["speaker"]
+        self.assertLess(h, 1400)
+        self.assertGreaterEqual(y, 0)
+        self.assertLessEqual(x, 0.4 * 3840)
+        self.assertGreaterEqual(x + w, 0.48 * 3840)
+        self.assertGreaterEqual(y + h, 1050)
+        self.assertGreaterEqual((175 - y) * 890 / h, 140)
+        self.assertLessEqual((315 - y) * 890 / h, 275)
+        self.assertEqual(result["overlayShortfall"], {"nameCardPx": 0, "captionsPx": 0})
+
+    def test_measure_reads_overlays_from_its_acr_sibling(self):
+        prefix = "acr__jbaruch__video-policy__"
+        for skill in ("talk-shorts", "short-build"):
+            shutil.copytree(ROOT / "skills" / skill, self.dir / (prefix + skill))
+        script = self.dir / (prefix + "talk-shorts") / "scripts/measure.py"
+        probe = (
+            "import runpy, sys; m = runpy.run_path(sys.argv[1]); layout = m['layout']; "
+            "print(layout.__file__); "
+            "print(layout.speaker_overlays(layout.read_project(m['TEMPLATE'])).captions_top)"
+        )
+        output = subprocess.check_output(
+            [sys.executable, "-I", "-B", "-c", probe, str(script)], cwd=self.dir, text=True
+        ).splitlines()
+        self.assertEqual(
+            Path(output[0]), self.dir.resolve() / (prefix + "short-build") / "scripts/layout.py"
+        )
+        self.assertEqual(float(output[1]), 275)
+
+    def test_faces_reports_the_card_shortfall_when_the_source_edge_prevents_clearance(self):
+        result = self.measure_overlays(0)
+        _, y, _, h = result["speaker"]
+        self.assertGreaterEqual(y, 0)
+        self.assertLessEqual(y + h, 2160)
+        self.assertAlmostEqual(result["overlayShortfall"]["nameCardPx"], 140 + y * 890 / h)
 
     def test_faces_refuses_a_pane_outside_the_frame(self):
         args = [
