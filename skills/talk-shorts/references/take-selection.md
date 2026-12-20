@@ -58,9 +58,9 @@ one short.
 Before building, read every hook and title as one list. Rewrite any that
 share a shape, such as the same opening, contrast or rhythm, and any line that
 reads as written rather than spoken. When the installed `blog-writer` skill
-supports scoped non-blog review, also run its scoped, review-only
-humanization pass on the list, with each take's transcript excerpt as the
-voice evidence, and apply the warranted edits. If it is unavailable or fails,
+supports scoped non-blog review, also invoke `Skill(skill: "blog-writer")`
+for a scoped, review-only humanization pass on the list, passing each take's
+transcript excerpt as the voice evidence, and apply the warranted edits. If it is unavailable or fails,
 finish the read yourself and say the scan was skipped.
 
 ## Caption Corrections
