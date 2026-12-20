@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.5 — 2026-12-20
+
+### Fixed
+
+- talk-shorts no longer steers hooks into a setup line plus a punch line. A
+  hook is one thought wrapped over two lines, taken from the spoken words, with
+  no "X, not Y" contrast. The upload title is written on its own instead of
+  restating the hook, and all hooks and titles are reviewed together before
+  building, with the `blog-writer` scoped review when installed (#19).
+
 ## 0.4.4 — 2026-12-17
 
 ### Fixed

@@ -68,7 +68,8 @@ python3 -B "{skill_root}/scripts/words.py" take "<out>/words.json" --start <seco
 
 Set each take's `start` to its first word's `start` and its `end` to its last
 word's `end`. Record each take's `id`, `hook`, `title`, `rationale`, `start`
-and `end`. Proceed immediately to Step 5.
+and `end`. Then review all hooks and titles together as the reference's
+"Review the Set" describes. Proceed immediately to Step 5.
 
 ## Step 5 — Correct the captions
 
