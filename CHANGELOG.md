@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.6 — 2026-12-29
+
+- Main can stage an edit, run the licensed Mac helpers and verify the returned export. Source videos and finished timelines are limited to five minutes.
+
 ## 0.4.5 — 2026-12-20
 
 ### Fixed

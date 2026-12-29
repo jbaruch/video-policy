@@ -219,7 +219,13 @@ class TranscribeTests(unittest.TestCase):
                 with self.subTest(flags=flags):
                     backend = Mock(return_value=whisper_result(("Hello", 2.1)))
                     output = Path(tmp, "window.json" if flags else "words.json")
-                    with patch.dict(sys.modules, {"mlx_whisper": Mock(transcribe=backend)}):
+                    model = (
+                        {"CAMTASIA_WHISPER_MODEL": str(Path(tmp, "pinned-model"))} if flags else {}
+                    )
+                    with (
+                        patch.dict(os.environ, model, clear=True),
+                        patch.dict(sys.modules, {"mlx_whisper": Mock(transcribe=backend)}),
+                    ):
                         code, stdout, stderr = quiet(
                             transcribe.main, [str(recording), "--output", str(output), *flags]
                         )
@@ -227,7 +233,7 @@ class TranscribeTests(unittest.TestCase):
                     self.assertEqual(json.loads(stdout)["lastStart"], "2.100")
                     backend.assert_called_once_with(
                         str(recording),
-                        path_or_hf_repo=transcribe.MODEL,
+                        path_or_hf_repo=model.get("CAMTASIA_WHISPER_MODEL", transcribe.MODEL),
                         word_timestamps=True,
                         condition_on_previous_text=False,
                         clip_timestamps=timestamps,

@@ -25,10 +25,16 @@ licensed Camtasia for Mac on macOS. `talk-shorts` also needs an Apple silicon
 Mac with `uv`, `ffmpeg` and `swift` (Xcode Command Line Tools); its first run
 downloads the speech model.
 
+In NanoClaw Main, the mac-camtasia skill uses the enrolled Mac queue for
+licensed exports and native preparation. Main receives the verified file in
+its originating chat. The bridge accepts source recordings and finished edits
+up to five minutes. Standalone Mac commands remain available.
+
 ## Skills
 
 | Skill | Purpose |
 | --- | --- |
+| [mac-camtasia](skills/mac-camtasia/SKILL.md) | Submit a Main edit to the licensed Mac and deliver the verified export. |
 | [camtasia-feature-check](skills/camtasia-feature-check/SKILL.md) | Report agentic-camtasia releases newer than the pipeline's [wishlist](skills/camtasia-feature-check/references/wishlist.json) and which wanted capabilities they unlock. Run it periodically, for example with a scheduled agent. |
 | [talk-shorts](skills/talk-shorts/SKILL.md) | Turn a talk recording into shorts end to end: transcribe the whole talk once, pick standalone takes by the [take-selection guide](skills/talk-shorts/references/take-selection.md), correct their captions, build the talk's Camtasia master project, measure each take's slide and speaker framing with Apple Vision, then build every short with short-build and verify its length, streams and QR codes. |
 | [short-build](skills/short-build/SKILL.md) | Build and render one branded 1080x1920 short from a take: brand [template](skills/short-build/assets/template.json), slide and speaker bands, top QR code and live captions. To restyle, copy the template to a `.tscproj`, edit and save it in Camtasia, and copy it back; the layout follows its element idents and timing. |

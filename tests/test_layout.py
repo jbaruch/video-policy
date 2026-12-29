@@ -233,6 +233,37 @@ class CliTests(unittest.TestCase):
                 self.assertEqual(layout.main(argv), 1)
             self.assertIn("different content", json.loads(err.getvalue())["error"])
 
+    def test_main_budget_includes_end_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "short.tscproj"
+            project.write_text(json.dumps(with_sources(template())))
+            spec_path = root / "spec.json"
+            for end, status in [("297.5", 0), ("297.501", 1)]:
+                spec_path.write_text(json.dumps(spec(take={"start": 0, "end": end})))
+                out = root / (end + ".json")
+                with (
+                    contextlib.redirect_stdout(io.StringIO()),
+                    contextlib.redirect_stderr(io.StringIO()) as err,
+                ):
+                    self.assertEqual(
+                        layout.main(
+                            [
+                                "plan",
+                                str(project),
+                                "--spec",
+                                str(spec_path),
+                                "--output",
+                                str(out),
+                                "--main-video-limit",
+                            ]
+                        ),
+                        status,
+                    )
+                self.assertEqual(out.exists(), status == 0)
+                if status:
+                    self.assertIn("end card", err.getvalue())
+
     def test_finish_keeps_the_native_loudness_sentinel_verbatim(self) -> None:
         sentinel = "-1.79769313486232e+308"
         with tempfile.TemporaryDirectory() as directory:

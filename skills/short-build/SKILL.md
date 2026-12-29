@@ -7,6 +7,11 @@ description: Build and render one branded 1080x1920 vertical short from a chosen
 
 Process steps in order. Do not skip ahead.
 
+In NanoClaw Main, unless mac-camtasia already supplied the transport for this request, invoke `Skill(skill: "tessl__mac-camtasia")` for the five-minute
+source check, Mac command routing and verified file return. Apply its routing
+throughout the steps below. On a refusal relay its message and finish here.
+In a standalone Mac workspace use the local commands below.
+
 Resolve this loaded `SKILL.md`'s directory to absolute `skill_root`. Use it for
 every command; consumer paths stay unchanged.
 
@@ -19,7 +24,7 @@ Gather, from the caller or the user:
 - the take's `start` and `end` in recording seconds
 - `regions` in recording pixels: `slide` (the slide area) and `speaker` (a
   window around the speaker's face, with headroom)
-- the shownotes QR code as a PNG
+- the shownotes QR code as a PNG and, in Main, its intended URL for verification
 - template text, one string per template line: `vp-event` (1 line), `vp-hook`
   (2 lines, the second in lime), `vp-name` (name and title) and optionally
   `vp-end-text` (2 lines, the second in lime)
@@ -64,6 +69,7 @@ candidate. Proceed immediately to Step 5.
 python3 -B "{skill_root}/scripts/layout.py" finish "<placed-candidate>" --spec "<out>/spec.json" --output "<out>/final.tscproj"
 ```
 
+In Main pass `--main-video-limit` to layout.py for both plan and finish.
 This retimes the template to the take, writes the text and orders the lanes.
 Exit 1 prints a JSON error naming the element, text or timing at fault; fix
 the spec and rerun from Step 4 with new output paths. Proceed immediately to

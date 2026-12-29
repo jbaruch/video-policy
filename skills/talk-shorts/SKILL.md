@@ -7,6 +7,11 @@ description: Turn a conference talk recording into branded vertical shorts end t
 
 Process steps in order. Do not skip ahead.
 
+In NanoClaw Main, unless mac-camtasia already supplied the transport for this request, invoke `Skill(skill: "tessl__mac-camtasia")` for the five-minute
+source check, Mac command routing and verified file return. Apply its routing
+throughout the steps below. On a refusal relay its message and finish here.
+In a standalone Mac workspace use the local commands below.
+
 Resolve this loaded `SKILL.md`'s directory to absolute `skill_root`. Use it for
 every command; consumer paths stay unchanged. Every script prints one JSON
 object on stdout; exit 1 prints a JSON error naming the fix on stderr and exit
@@ -137,7 +142,7 @@ For each take, invoke `Skill(skill: "short-build")` with `<out>/master.tscproj`
 and the recording's source ID from Step 6, the take's `start` and `end`, its
 regions, `<out>/qr.png`, the template text (`vp-event`: the event; `vp-hook`:
 the hook's two lines; `vp-name`: name and title; `vp-end-text`: a call to
-watch the full talk and the shownotes host) and the output folder
+watch the full talk and the shownotes host) and the expected shownotes URL for verification, and the output folder
 `<out>/<id>/short`. Proceed immediately to Step 10.
 
 ## Step 10 — Verify each short
