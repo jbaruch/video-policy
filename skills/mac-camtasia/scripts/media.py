@@ -10,7 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "talk-shorts" / "scripts"
+SKILL = Path(__file__).resolve().parents[1]
+SCRIPTS = SKILL.with_name(SKILL.name.removesuffix("mac-camtasia") + "talk-shorts") / "scripts"
 
 
 def run(argv: list[str]) -> dict:
@@ -63,19 +64,37 @@ def run(argv: list[str]) -> dict:
             "review",
         ]
     done = subprocess.run(cmd, check=False, capture_output=True, text=True)
-    # verify returns structured failed checks on stdout even on exit 1.
-    if done.returncode and args.action != "verify":
-        raise ValueError("video-helper-failed")
+    if done.returncode:
+        if args.action == "verify" and done.stdout:
+            result = json.loads(done.stdout)
+            if result.get("ok") is False and result.get("failures"):
+                return result
+        try:
+            detail = json.loads(done.stderr).get("error")
+        except (AttributeError, ValueError):
+            detail = None
+        return {
+            "ok": False,
+            "error": detail[:512]
+            if isinstance(detail, str)
+            else "Check the enrolled helper and its inputs.",
+        }
     result = json.loads(done.stdout)
     if not isinstance(result, dict):
         raise TypeError("invalid-helper-result")
-    if done.returncode and not result.get("failures"):
-        raise ValueError("video-helper-failed")
+    if args.action == "make-qr" and result.get("output") == "qr.png":
+        result["ok"] = True
+    if result.get("ok") is not True:
+        raise ValueError("invalid-helper-result")
     return result
 
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(run(sys.argv[1:])))
+        receipt = run(sys.argv[1:])
     except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError):
-        print(json.dumps({"ok": False, "code": "video-preparation-failed"}))
+        receipt = {"ok": False, "error": "Check the enrolled helper and its inputs."}
+    print(json.dumps(receipt))
+    if receipt["ok"] is False:
+        print("Mac media preparation failed. See the structured result.", file=sys.stderr)
+        raise SystemExit(1)

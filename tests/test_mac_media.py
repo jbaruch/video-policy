@@ -1,32 +1,58 @@
-import importlib.util
 import json
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 ENTRY = Path(__file__).resolve().parents[1] / "skills/mac-camtasia/scripts/media.py"
-spec = importlib.util.spec_from_file_location("mac_media", ENTRY)
-assert spec and spec.loader
-media = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(media)
 
 
 class MediaTests(unittest.TestCase):
-    def test_window_transcribes_staged_recording(self):
-        response = json.dumps({"words": 11, "suspiciousSpans": []})
-        with patch("subprocess.run") as child:
-            child.return_value.returncode = 0
-            child.return_value.stdout = response
-            self.assertEqual(media.run(["transcribe", "--window", "1", "3"])["words"], 11)
-            self.assertEqual(
-                child.call_args.args[0][-6:],
-                ["video.mp4", "--output", "words.json", "--window", "1.0", "3.0"],
+    def test_prefixed_install_transcribes_window_and_propagates_refusal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            entry = root / "acr__jbaruch__video-policy__mac-camtasia/scripts/media.py"
+            entry.parent.mkdir(parents=True)
+            shutil.copyfile(ENTRY, entry)
+            sibling = root / "acr__jbaruch__video-policy__talk-shorts/scripts/transcribe.py"
+            sibling.parent.mkdir(parents=True)
+            sibling.write_text(
+                "import argparse,json,sys\nfrom pathlib import Path\n"
+                "p=argparse.ArgumentParser()\np.add_argument('source',type=Path)\n"
+                "p.add_argument('--window',nargs=2,type=float)\np.add_argument('--output',type=Path)\n"
+                "a=p.parse_args()\n"
+                "if not a.source.is_file():\n print(json.dumps({'error':'Provide the recording.'}),file=sys.stderr)\n sys.exit(1)\n"
+                "a.output.write_text(json.dumps(a.window))\nprint(json.dumps({'ok':True,'words':11}))\n"
             )
+            cmd = [sys.executable, "-B", str(entry), "transcribe", "--window", "1", "3"]
+            refused = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+            self.assertEqual(refused.returncode, 1)
+            self.assertEqual(json.loads(refused.stdout)["error"], "Provide the recording.")
+            self.assertTrue(refused.stderr)
+            (root / "video.mp4").touch()
+            done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(done.stdout)["words"], 11)
+            self.assertEqual(json.loads((root / "words.json").read_text()), [1.0, 3.0])
 
-    def test_failed_qr_check_reaches_main(self):
-        with patch("subprocess.run") as child:
-            child.return_value.returncode = 1
-            child.return_value.stdout = json.dumps({"ok": False, "failures": ["header QR missing"]})
-            result = media.run(["verify", "https://example.com"])
-            self.assertFalse(result["ok"])
-            self.assertEqual(result["failures"], ["header QR missing"])
+    def test_render_check_failures_survive_the_cli_boundary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            entry = root / "mac-camtasia/scripts/media.py"
+            entry.parent.mkdir(parents=True)
+            shutil.copyfile(ENTRY, entry)
+            verify = root / "talk-shorts/scripts/verify.py"
+            verify.parent.mkdir(parents=True)
+            verify.write_text(
+                "import json,sys\nprint(json.dumps({'ok':False,'failures':['header QR missing']}))\nsys.exit(1)\n"
+            )
+            done = subprocess.run(
+                [sys.executable, "-B", str(entry), "verify", "https://example.com"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(done.returncode, 1)
+            self.assertEqual(json.loads(done.stdout)["failures"], ["header QR missing"])

@@ -18,6 +18,8 @@ checks its staged video inputs before execution. For a talk needing
 transcription stage the recording as `video.mp4` and use `transcribe`; it checks
 duration before recognition. Use a standalone probe when duration determines
 the edit plan or the original media name lacks a recognized video extension.
+The Host worker implements `probe` directly with ffprobe and returns
+`result.duration`; this operation never enters the plugin's media.py CLI.
 Stage that source as `video.mp4` for the probe:
 
 ```json
@@ -46,12 +48,14 @@ together throughout. For example, add a recording to a Camtasia project:
 {"job":{"op":"submit","requestId":"talk-17-source","command":"camtasia-project/timeline","args":["add-source","base.tscproj","--media","video.mp4","--output","source.tscproj"],"inputs":["base.tscproj","video.mp4"],"outputs":["source.tscproj"]}}
 ```
 
-For an end-to-end talk request read the mounted talk-shorts plan; for a
-selected branded take use the mounted short-build plan. Apply this transport
-at each Mac step. When this skill was invoked from one of those plans, resume
-its current step after returning each result. Use the mounted NanoClaw skill
-names (`tessl__talk-shorts`, `tessl__short-build`, `tessl__camtasia-project`)
-for their typed calls.
+For a direct talk request invoke `Skill(skill: "tessl__talk-shorts")`; for
+a direct branded take invoke `Skill(skill: "tessl__short-build")`. Supply this
+transport to the invoked plan. When called by an active plan, return each
+result to its current step without invoking the caller. For helper syntax use
+`Skill(skill: "tessl__camtasia-project")`. Before choosing a branded take,
+reserve the template's end-card time (2.5 seconds in this version). A 5:00
+source permits a take up to 4:57.5. Run layout.py with `--main-video-limit`
+to validate against the actual template before export.
 Run words.py and layout.py on Main. Route its Mac media commands through
 `video-policy/media` using this table. Numbers and URLs are individual argument
 strings. Stage the named files afresh for each operation.
@@ -83,16 +87,25 @@ project argument and list each member in inputs. Proceed immediately to Step 3.
 
 ## Step 3 — Return the export
 
-Read status with `{"job":{"op":"status","jobId":"<returned jobId>"}}` until
-terminal. On a transfer timeout retry the same submission or status. Surface a
+Read status with `{"job":{"op":"status","jobId":"<returned jobId>","wait":true}}` until
+terminal using the tool's bounded wait option described below. On a transfer
+timeout retry the identical request once. On a second timeout give Main the
+request or job ID for resumption. Surface a
 failed, cancelled, timed-out or interrupted receipt. For an owner cancellation
 use `cancel` with that job ID and confirm the terminal phase. At retention
 capacity, report the hold for foreman retirement of delivered jobs.
 
 On success read the file under the returned `directory` in Main's group.
-Compare its byte count and SHA-256 with `artifacts["clip.mp4"]`. For a generic
+Status verifies the byte count and SHA-256 during import, including repeat reads.
+Use its verified directory and manifest. The wait option checks until terminal
+or its one-minute budget expires. Resume the same ID up to the operation's
+documented deadline (30 minutes for export, 15 for media), then report its
+current phase and ID for resumption. For a generic
 edit read the verified duration from the export receipt (durationSeconds); for a branded short run verify and review the
-three returned frames and both QR checks. Apply Step 1's refusal to an
+three returned frames and both QR checks. Require verify's `ok:true` and a
+passing visual review before sending. On failure, use the returned failures
+to correct the edit and re-export. The enrolled CLI writes structured JSON to
+stdout and exits nonzero with a diagnostic on helper refusal. Apply Step 1's refusal to an
 oversized render. Give the owner the verified MP4 using `send_file` with the
 absolute `filePath` under `/workspace/group/video/out/<jobId>/` and its
 duration in the caption. Confirm the returned chat and message ID. On an

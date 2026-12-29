@@ -37,6 +37,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from itertools import groupby
 import json
 import math
+import os
 from pathlib import Path
 import sys
 from typing import Any, Callable, Sequence
@@ -140,7 +141,7 @@ def whisper(recording: Path, window: tuple[float, float] | None = None) -> dict[
 
     return mlx_whisper.transcribe(
         str(recording),
-        path_or_hf_repo=MODEL,
+        path_or_hf_repo=os.environ.get("CAMTASIA_WHISPER_MODEL", MODEL),
         word_timestamps=True,
         condition_on_previous_text=False,
         clip_timestamps=list(window) if window is not None else "0",

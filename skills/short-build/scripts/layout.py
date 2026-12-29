@@ -397,10 +397,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("project", type=Path)
     parser.add_argument("--spec", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--main-video-limit",
+        action="store_true",
+        help="check the finished short against Main's five-minute limit",
+    )
     args = parser.parse_args(argv)
     try:
         doc = read_project(args.project)
         spec = read_spec(args.spec)
+        if args.main_video_limit:
+            take = seconds(spec["take"]["end"]) - seconds(spec["take"]["start"])
+            if take + Fraction(tail_ticks(overlays(doc)), TICKS) > 300:
+                raise ValueError(
+                    "The finished short exceeds 5:00. Choose a shorter take to leave room for the end card."
+                )
         data = plan(doc, spec) if args.command == "plan" else finish(doc, spec)
         write_new(args.output, data)
     except (OSError, ValueError, KeyError, TypeError, IndexError, ZeroDivisionError) as exc:
