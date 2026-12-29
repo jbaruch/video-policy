@@ -7,6 +7,11 @@ description: Build and render one branded 1080x1920 vertical short from a chosen
 
 Process steps in order. Do not skip ahead.
 
+In NanoClaw Main invoke `Skill(skill: "tessl__mac-camtasia")` for the five-minute
+source check, Mac command routing and verified file return. Apply its routing
+throughout the steps below. On a refusal relay its message and finish here.
+In a standalone Mac workspace use the local commands below.
+
 Resolve this loaded `SKILL.md`'s directory to absolute `skill_root`. Use it for
 every command; consumer paths stay unchanged.
 

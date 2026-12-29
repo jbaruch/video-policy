@@ -7,6 +7,11 @@ description: Turn a conference talk recording into branded vertical shorts end t
 
 Process steps in order. Do not skip ahead.
 
+In NanoClaw Main invoke `Skill(skill: "tessl__mac-camtasia")` for the five-minute
+source check, Mac command routing and verified file return. Apply its routing
+throughout the steps below. On a refusal relay its message and finish here.
+In a standalone Mac workspace use the local commands below.
+
 Resolve this loaded `SKILL.md`'s directory to absolute `skill_root`. Use it for
 every command; consumer paths stay unchanged. Every script prints one JSON
 object on stdout; exit 1 prints a JSON error naming the fix on stderr and exit

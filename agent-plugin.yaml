@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: jbaruch/video-policy
-version: 0.4.5
+version: 0.4.6
 description: Turn conference talk recordings into branded vertical shorts with Camtasia.
 source:
   repository: https://github.com/jbaruch/video-policy
@@ -12,3 +12,5 @@ artifacts:
       path: skills/short-build
     - id: talk-shorts
       path: skills/talk-shorts
+    - id: mac-camtasia
+      path: skills/mac-camtasia
