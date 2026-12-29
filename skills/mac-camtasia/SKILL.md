@@ -53,8 +53,7 @@ a direct branded take invoke `Skill(skill: "tessl__short-build")`. Supply this
 transport to the invoked plan. When called by an active plan, return each
 result to its current step without invoking the caller. For helper syntax use
 `Skill(skill: "tessl__camtasia-project")`. Before choosing a branded take,
-reserve the template's end-card time (2.5 seconds in this version). A 5:00
-source permits a take up to 4:57.5. Run layout.py with `--main-video-limit`
+include the template's end card. Run layout.py with `--main-video-limit`
 to validate against the actual template before export.
 Run words.py and layout.py on Main. Route its Mac media commands through
 `video-policy/media` using this table. Numbers and URLs are individual argument
@@ -87,20 +86,17 @@ project argument and list each member in inputs. Proceed immediately to Step 3.
 
 ## Step 3 — Return the export
 
-Read status with `{"job":{"op":"status","jobId":"<returned jobId>","wait":true}}` until
-terminal using the tool's bounded wait option described below. On a transfer
-timeout retry the identical request once. On a second timeout give Main the
-request or job ID for resumption. Surface a
+Call status once with `{"job":{"op":"status","jobId":"<returned jobId>","wait":true}}`.
+The runtime owns the wait, backoff and status-transfer retry. On an expired
+budget or transport failure, return the ID and last known phase for resumption.
+For a submission timeout reuse the stable request ID once to recover the job ID. Surface a
 failed, cancelled, timed-out or interrupted receipt. For an owner cancellation
 use `cancel` with that job ID and confirm the terminal phase. At retention
 capacity, report the hold for foreman retirement of delivered jobs.
 
 On success read the file under the returned `directory` in Main's group.
 Status verifies the byte count and SHA-256 during import, including repeat reads.
-Use its verified directory and manifest. The wait option checks until terminal
-or its one-minute budget expires. Resume the same ID up to the operation's
-documented deadline (30 minutes for export, 15 for media), then report its
-current phase and ID for resumption. For a generic
+Use its verified directory and manifest. For a generic
 edit read the verified duration from the export receipt (durationSeconds); for a branded short run verify and review the
 three returned frames and both QR checks. Require verify's `ok:true` and a
 passing visual review before sending. On failure, use the returned failures

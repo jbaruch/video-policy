@@ -36,6 +36,16 @@ class MediaTests(unittest.TestCase):
             self.assertEqual(json.loads(done.stdout)["words"], 11)
             self.assertEqual(json.loads((root / "words.json").read_text()), [1.0, 3.0])
 
+    def test_reversed_window_reports_the_required_order(self):
+        done = subprocess.run(
+            [sys.executable, "-B", str(ENTRY), "transcribe", "--window", "3", "1"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("0 <= window start < window end", json.loads(done.stdout)["error"])
+
     def test_render_check_failures_survive_the_cli_boundary(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

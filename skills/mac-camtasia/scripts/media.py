@@ -6,6 +6,7 @@ No caller supplies a script, model path or executable.
 
 import argparse
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +32,12 @@ def run(argv: list[str]) -> dict:
     if args.action == "transcribe":
         cmd = [*python, str(SCRIPTS / "transcribe.py"), "video.mp4", "--output", "words.json"]
         if args.window:
+            start, end = args.window
+            if not (0 <= start < end and math.isfinite(end)):
+                return {
+                    "ok": False,
+                    "error": "Use finite recording seconds with 0 <= window start < window end.",
+                }
             cmd.extend(["--window", *map(str, args.window)])
     elif args.action in ("faces", "sheet"):
         cmd = [
